@@ -1,0 +1,3150 @@
+{
+ "model": {
+  "ok": true,
+  "mode": "remote",
+  "model": "mlx-community/Qwen2.5-3B-Instruct-4bit"
+ },
+ "rate_per_s": 2.0,
+ "seed": 20261225,
+ "conversations": 120,
+ "crm_right": 120,
+ "crm_duplicates": 0,
+ "crm_missing": 0,
+ "turns": 240,
+ "http_errors": 0,
+ "late": 0,
+ "p50_ms": 1309,
+ "p95_ms": 1730,
+ "each_turn": [
+  {
+   "status": 200,
+   "ms": 1203,
+   "sent_s": 1.115
+  },
+  {
+   "status": 200,
+   "ms": 1250,
+   "sent_s": 2.318
+  },
+  {
+   "status": 200,
+   "ms": 1185,
+   "sent_s": 1.263
+  },
+  {
+   "status": 200,
+   "ms": 1264,
+   "sent_s": 2.448
+  },
+  {
+   "status": 200,
+   "ms": 1238,
+   "sent_s": 1.449
+  },
+  {
+   "status": 200,
+   "ms": 1215,
+   "sent_s": 2.687
+  },
+  {
+   "status": 200,
+   "ms": 1235,
+   "sent_s": 1.668
+  },
+  {
+   "status": 200,
+   "ms": 1160,
+   "sent_s": 2.903
+  },
+  {
+   "status": 200,
+   "ms": 1239,
+   "sent_s": 2.153
+  },
+  {
+   "status": 200,
+   "ms": 1100,
+   "sent_s": 3.392
+  },
+  {
+   "status": 200,
+   "ms": 1264,
+   "sent_s": 2.463
+  },
+  {
+   "status": 200,
+   "ms": 1079,
+   "sent_s": 3.727
+  },
+  {
+   "status": 200,
+   "ms": 1106,
+   "sent_s": 3.796
+  },
+  {
+   "status": 200,
+   "ms": 1139,
+   "sent_s": 4.902
+  },
+  {
+   "status": 200,
+   "ms": 1107,
+   "sent_s": 4.245
+  },
+  {
+   "status": 200,
+   "ms": 1219,
+   "sent_s": 5.352
+  },
+  {
+   "status": 200,
+   "ms": 1175,
+   "sent_s": 4.712
+  },
+  {
+   "status": 200,
+   "ms": 1233,
+   "sent_s": 5.887
+  },
+  {
+   "status": 200,
+   "ms": 1140,
+   "sent_s": 4.962
+  },
+  {
+   "status": 200,
+   "ms": 1200,
+   "sent_s": 6.102
+  },
+  {
+   "status": 200,
+   "ms": 1156,
+   "sent_s": 5.249
+  },
+  {
+   "status": 200,
+   "ms": 1239,
+   "sent_s": 6.405
+  },
+  {
+   "status": 200,
+   "ms": 1248,
+   "sent_s": 5.976
+  },
+  {
+   "status": 200,
+   "ms": 1137,
+   "sent_s": 7.224
+  },
+  {
+   "status": 200,
+   "ms": 1196,
+   "sent_s": 6.433
+  },
+  {
+   "status": 200,
+   "ms": 1088,
+   "sent_s": 7.629
+  },
+  {
+   "status": 200,
+   "ms": 1167,
+   "sent_s": 6.569
+  },
+  {
+   "status": 200,
+   "ms": 1071,
+   "sent_s": 7.736
+  },
+  {
+   "status": 200,
+   "ms": 1010,
+   "sent_s": 8.729
+  },
+  {
+   "status": 200,
+   "ms": 1211,
+   "sent_s": 9.739
+  },
+  {
+   "status": 200,
+   "ms": 1162,
+   "sent_s": 9.116
+  },
+  {
+   "status": 200,
+   "ms": 1253,
+   "sent_s": 10.278
+  },
+  {
+   "status": 200,
+   "ms": 1162,
+   "sent_s": 9.222
+  },
+  {
+   "status": 200,
+   "ms": 1227,
+   "sent_s": 10.384
+  },
+  {
+   "status": 200,
+   "ms": 1223,
+   "sent_s": 9.545
+  },
+  {
+   "status": 200,
+   "ms": 1132,
+   "sent_s": 10.768
+  },
+  {
+   "status": 200,
+   "ms": 1272,
+   "sent_s": 10.161
+  },
+  {
+   "status": 200,
+   "ms": 1020,
+   "sent_s": 11.433
+  },
+  {
+   "status": 200,
+   "ms": 999,
+   "sent_s": 12.187
+  },
+  {
+   "status": 200,
+   "ms": 961,
+   "sent_s": 13.185
+  },
+  {
+   "status": 200,
+   "ms": 1005,
+   "sent_s": 13.02
+  },
+  {
+   "status": 200,
+   "ms": 933,
+   "sent_s": 14.025
+  },
+  {
+   "status": 200,
+   "ms": 1679,
+   "sent_s": 16.568
+  },
+  {
+   "status": 200,
+   "ms": 2206,
+   "sent_s": 18.247
+  },
+  {
+   "status": 200,
+   "ms": 1597,
+   "sent_s": 16.635
+  },
+  {
+   "status": 200,
+   "ms": 2156,
+   "sent_s": 18.233
+  },
+  {
+   "status": 200,
+   "ms": 1477,
+   "sent_s": 16.812
+  },
+  {
+   "status": 200,
+   "ms": 2178,
+   "sent_s": 18.289
+  },
+  {
+   "status": 200,
+   "ms": 1517,
+   "sent_s": 16.907
+  },
+  {
+   "status": 200,
+   "ms": 2078,
+   "sent_s": 18.424
+  },
+  {
+   "status": 200,
+   "ms": 1439,
+   "sent_s": 17.786
+  },
+  {
+   "status": 200,
+   "ms": 1339,
+   "sent_s": 19.224
+  },
+  {
+   "status": 200,
+   "ms": 1730,
+   "sent_s": 18.134
+  },
+  {
+   "status": 200,
+   "ms": 1508,
+   "sent_s": 19.864
+  },
+  {
+   "status": 200,
+   "ms": 2008,
+   "sent_s": 18.287
+  },
+  {
+   "status": 200,
+   "ms": 1395,
+   "sent_s": 20.295
+  },
+  {
+   "status": 200,
+   "ms": 1662,
+   "sent_s": 18.686
+  },
+  {
+   "status": 200,
+   "ms": 1364,
+   "sent_s": 20.349
+  },
+  {
+   "status": 200,
+   "ms": 1550,
+   "sent_s": 19.249
+  },
+  {
+   "status": 200,
+   "ms": 1277,
+   "sent_s": 20.799
+  },
+  {
+   "status": 200,
+   "ms": 1281,
+   "sent_s": 20.686
+  },
+  {
+   "status": 200,
+   "ms": 1280,
+   "sent_s": 21.967
+  },
+  {
+   "status": 200,
+   "ms": 1255,
+   "sent_s": 20.829
+  },
+  {
+   "status": 200,
+   "ms": 1268,
+   "sent_s": 22.084
+  },
+  {
+   "status": 200,
+   "ms": 1203,
+   "sent_s": 21.716
+  },
+  {
+   "status": 200,
+   "ms": 1253,
+   "sent_s": 22.919
+  },
+  {
+   "status": 200,
+   "ms": 1241,
+   "sent_s": 21.808
+  },
+  {
+   "status": 200,
+   "ms": 1244,
+   "sent_s": 23.049
+  },
+  {
+   "status": 200,
+   "ms": 1268,
+   "sent_s": 22.095
+  },
+  {
+   "status": 200,
+   "ms": 1174,
+   "sent_s": 23.363
+  },
+  {
+   "status": 200,
+   "ms": 1223,
+   "sent_s": 23.14
+  },
+  {
+   "status": 200,
+   "ms": 1156,
+   "sent_s": 24.364
+  },
+  {
+   "status": 200,
+   "ms": 1179,
+   "sent_s": 23.521
+  },
+  {
+   "status": 200,
+   "ms": 1186,
+   "sent_s": 24.7
+  },
+  {
+   "status": 200,
+   "ms": 1152,
+   "sent_s": 24.439
+  },
+  {
+   "status": 200,
+   "ms": 1184,
+   "sent_s": 25.592
+  },
+  {
+   "status": 200,
+   "ms": 1237,
+   "sent_s": 24.919
+  },
+  {
+   "status": 200,
+   "ms": 1206,
+   "sent_s": 26.156
+  },
+  {
+   "status": 200,
+   "ms": 1153,
+   "sent_s": 25.171
+  },
+  {
+   "status": 200,
+   "ms": 1160,
+   "sent_s": 26.323
+  },
+  {
+   "status": 200,
+   "ms": 1217,
+   "sent_s": 25.929
+  },
+  {
+   "status": 200,
+   "ms": 1460,
+   "sent_s": 27.146
+  },
+  {
+   "status": 200,
+   "ms": 1189,
+   "sent_s": 26.519
+  },
+  {
+   "status": 200,
+   "ms": 1579,
+   "sent_s": 27.708
+  },
+  {
+   "status": 200,
+   "ms": 1483,
+   "sent_s": 27.282
+  },
+  {
+   "status": 200,
+   "ms": 1317,
+   "sent_s": 28.766
+  },
+  {
+   "status": 200,
+   "ms": 1400,
+   "sent_s": 27.689
+  },
+  {
+   "status": 200,
+   "ms": 1460,
+   "sent_s": 29.09
+  },
+  {
+   "status": 200,
+   "ms": 1504,
+   "sent_s": 27.753
+  },
+  {
+   "status": 200,
+   "ms": 1351,
+   "sent_s": 29.258
+  },
+  {
+   "status": 200,
+   "ms": 1396,
+   "sent_s": 28.274
+  },
+  {
+   "status": 200,
+   "ms": 1252,
+   "sent_s": 29.67
+  },
+  {
+   "status": 200,
+   "ms": 1415,
+   "sent_s": 28.467
+  },
+  {
+   "status": 200,
+   "ms": 1215,
+   "sent_s": 29.883
+  },
+  {
+   "status": 200,
+   "ms": 1422,
+   "sent_s": 29.186
+  },
+  {
+   "status": 200,
+   "ms": 1082,
+   "sent_s": 30.608
+  },
+  {
+   "status": 200,
+   "ms": 1220,
+   "sent_s": 30.063
+  },
+  {
+   "status": 200,
+   "ms": 1040,
+   "sent_s": 31.283
+  },
+  {
+   "status": 200,
+   "ms": 1092,
+   "sent_s": 32.441
+  },
+  {
+   "status": 200,
+   "ms": 965,
+   "sent_s": 33.533
+  },
+  {
+   "status": 200,
+   "ms": 1048,
+   "sent_s": 35.035
+  },
+  {
+   "status": 200,
+   "ms": 1177,
+   "sent_s": 36.084
+  },
+  {
+   "status": 200,
+   "ms": 1027,
+   "sent_s": 35.398
+  },
+  {
+   "status": 200,
+   "ms": 1112,
+   "sent_s": 36.425
+  },
+  {
+   "status": 200,
+   "ms": 1149,
+   "sent_s": 36.389
+  },
+  {
+   "status": 200,
+   "ms": 1297,
+   "sent_s": 37.538
+  },
+  {
+   "status": 200,
+   "ms": 1181,
+   "sent_s": 37.133
+  },
+  {
+   "status": 200,
+   "ms": 1542,
+   "sent_s": 38.314
+  },
+  {
+   "status": 200,
+   "ms": 1176,
+   "sent_s": 37.25
+  },
+  {
+   "status": 200,
+   "ms": 1516,
+   "sent_s": 38.425
+  },
+  {
+   "status": 200,
+   "ms": 1319,
+   "sent_s": 38.101
+  },
+  {
+   "status": 200,
+   "ms": 1661,
+   "sent_s": 39.419
+  },
+  {
+   "status": 200,
+   "ms": 1499,
+   "sent_s": 38.652
+  },
+  {
+   "status": 200,
+   "ms": 1422,
+   "sent_s": 40.151
+  },
+  {
+   "status": 200,
+   "ms": 1378,
+   "sent_s": 38.895
+  },
+  {
+   "status": 200,
+   "ms": 1377,
+   "sent_s": 40.273
+  },
+  {
+   "status": 200,
+   "ms": 1502,
+   "sent_s": 39.063
+  },
+  {
+   "status": 200,
+   "ms": 1781,
+   "sent_s": 40.565
+  },
+  {
+   "status": 200,
+   "ms": 1520,
+   "sent_s": 39.106
+  },
+  {
+   "status": 200,
+   "ms": 1754,
+   "sent_s": 40.626
+  },
+  {
+   "status": 200,
+   "ms": 1523,
+   "sent_s": 39.364
+  },
+  {
+   "status": 200,
+   "ms": 1572,
+   "sent_s": 40.887
+  },
+  {
+   "status": 200,
+   "ms": 1655,
+   "sent_s": 39.364
+  },
+  {
+   "status": 200,
+   "ms": 1654,
+   "sent_s": 41.019
+  },
+  {
+   "status": 200,
+   "ms": 1365,
+   "sent_s": 40.391
+  },
+  {
+   "status": 200,
+   "ms": 1252,
+   "sent_s": 41.756
+  },
+  {
+   "status": 200,
+   "ms": 1671,
+   "sent_s": 40.532
+  },
+  {
+   "status": 200,
+   "ms": 1391,
+   "sent_s": 42.203
+  },
+  {
+   "status": 200,
+   "ms": 1736,
+   "sent_s": 40.575
+  },
+  {
+   "status": 200,
+   "ms": 1306,
+   "sent_s": 42.311
+  },
+  {
+   "status": 200,
+   "ms": 1368,
+   "sent_s": 41.987
+  },
+  {
+   "status": 200,
+   "ms": 1046,
+   "sent_s": 43.356
+  },
+  {
+   "status": 200,
+   "ms": 1098,
+   "sent_s": 42.819
+  },
+  {
+   "status": 200,
+   "ms": 1039,
+   "sent_s": 43.917
+  },
+  {
+   "status": 200,
+   "ms": 1033,
+   "sent_s": 43.915
+  },
+  {
+   "status": 200,
+   "ms": 992,
+   "sent_s": 44.948
+  },
+  {
+   "status": 200,
+   "ms": 1364,
+   "sent_s": 45.494
+  },
+  {
+   "status": 200,
+   "ms": 1465,
+   "sent_s": 46.858
+  },
+  {
+   "status": 200,
+   "ms": 1276,
+   "sent_s": 45.817
+  },
+  {
+   "status": 200,
+   "ms": 1854,
+   "sent_s": 47.093
+  },
+  {
+   "status": 200,
+   "ms": 1584,
+   "sent_s": 46.599
+  },
+  {
+   "status": 200,
+   "ms": 1430,
+   "sent_s": 48.184
+  },
+  {
+   "status": 200,
+   "ms": 1793,
+   "sent_s": 47.154
+  },
+  {
+   "status": 200,
+   "ms": 1425,
+   "sent_s": 48.946
+  },
+  {
+   "status": 200,
+   "ms": 1691,
+   "sent_s": 47.213
+  },
+  {
+   "status": 200,
+   "ms": 1473,
+   "sent_s": 48.905
+  },
+  {
+   "status": 200,
+   "ms": 1443,
+   "sent_s": 47.713
+  },
+  {
+   "status": 200,
+   "ms": 1365,
+   "sent_s": 49.156
+  },
+  {
+   "status": 200,
+   "ms": 1524,
+   "sent_s": 47.725
+  },
+  {
+   "status": 200,
+   "ms": 1327,
+   "sent_s": 49.249
+  },
+  {
+   "status": 200,
+   "ms": 1563,
+   "sent_s": 48.352
+  },
+  {
+   "status": 200,
+   "ms": 1517,
+   "sent_s": 49.915
+  },
+  {
+   "status": 200,
+   "ms": 1312,
+   "sent_s": 49.474
+  },
+  {
+   "status": 200,
+   "ms": 1391,
+   "sent_s": 50.786
+  },
+  {
+   "status": 200,
+   "ms": 1489,
+   "sent_s": 49.982
+  },
+  {
+   "status": 200,
+   "ms": 1636,
+   "sent_s": 51.472
+  },
+  {
+   "status": 200,
+   "ms": 1483,
+   "sent_s": 50.014
+  },
+  {
+   "status": 200,
+   "ms": 1594,
+   "sent_s": 51.497
+  },
+  {
+   "status": 200,
+   "ms": 1392,
+   "sent_s": 50.734
+  },
+  {
+   "status": 200,
+   "ms": 1342,
+   "sent_s": 52.126
+  },
+  {
+   "status": 200,
+   "ms": 1400,
+   "sent_s": 51.015
+  },
+  {
+   "status": 200,
+   "ms": 1357,
+   "sent_s": 52.415
+  },
+  {
+   "status": 200,
+   "ms": 1393,
+   "sent_s": 51.766
+  },
+  {
+   "status": 200,
+   "ms": 1243,
+   "sent_s": 53.159
+  },
+  {
+   "status": 200,
+   "ms": 1321,
+   "sent_s": 52.268
+  },
+  {
+   "status": 200,
+   "ms": 1300,
+   "sent_s": 53.59
+  },
+  {
+   "status": 200,
+   "ms": 1303,
+   "sent_s": 52.978
+  },
+  {
+   "status": 200,
+   "ms": 1307,
+   "sent_s": 54.28
+  },
+  {
+   "status": 200,
+   "ms": 1296,
+   "sent_s": 53.664
+  },
+  {
+   "status": 200,
+   "ms": 1324,
+   "sent_s": 54.961
+  },
+  {
+   "status": 200,
+   "ms": 1244,
+   "sent_s": 54.009
+  },
+  {
+   "status": 200,
+   "ms": 1309,
+   "sent_s": 55.253
+  },
+  {
+   "status": 200,
+   "ms": 1293,
+   "sent_s": 54.586
+  },
+  {
+   "status": 200,
+   "ms": 1347,
+   "sent_s": 55.879
+  },
+  {
+   "status": 200,
+   "ms": 1328,
+   "sent_s": 54.994
+  },
+  {
+   "status": 200,
+   "ms": 1187,
+   "sent_s": 56.322
+  },
+  {
+   "status": 200,
+   "ms": 1313,
+   "sent_s": 55.262
+  },
+  {
+   "status": 200,
+   "ms": 1183,
+   "sent_s": 56.575
+  },
+  {
+   "status": 200,
+   "ms": 1309,
+   "sent_s": 55.509
+  },
+  {
+   "status": 200,
+   "ms": 1155,
+   "sent_s": 56.818
+  },
+  {
+   "status": 200,
+   "ms": 1265,
+   "sent_s": 56.02
+  },
+  {
+   "status": 200,
+   "ms": 1031,
+   "sent_s": 57.285
+  },
+  {
+   "status": 200,
+   "ms": 1167,
+   "sent_s": 58.473
+  },
+  {
+   "status": 200,
+   "ms": 1421,
+   "sent_s": 59.639
+  },
+  {
+   "status": 200,
+   "ms": 1345,
+   "sent_s": 58.931
+  },
+  {
+   "status": 200,
+   "ms": 1573,
+   "sent_s": 60.276
+  },
+  {
+   "status": 200,
+   "ms": 1324,
+   "sent_s": 58.997
+  },
+  {
+   "status": 200,
+   "ms": 1562,
+   "sent_s": 60.322
+  },
+  {
+   "status": 200,
+   "ms": 1309,
+   "sent_s": 59.082
+  },
+  {
+   "status": 200,
+   "ms": 1490,
+   "sent_s": 60.391
+  },
+  {
+   "status": 200,
+   "ms": 1399,
+   "sent_s": 59.689
+  },
+  {
+   "status": 200,
+   "ms": 1516,
+   "sent_s": 61.089
+  },
+  {
+   "status": 200,
+   "ms": 1337,
+   "sent_s": 59.736
+  },
+  {
+   "status": 200,
+   "ms": 1437,
+   "sent_s": 61.073
+  },
+  {
+   "status": 200,
+   "ms": 1377,
+   "sent_s": 60.077
+  },
+  {
+   "status": 200,
+   "ms": 1555,
+   "sent_s": 61.454
+  },
+  {
+   "status": 200,
+   "ms": 1436,
+   "sent_s": 60.572
+  },
+  {
+   "status": 200,
+   "ms": 1335,
+   "sent_s": 62.009
+  },
+  {
+   "status": 200,
+   "ms": 1417,
+   "sent_s": 60.762
+  },
+  {
+   "status": 200,
+   "ms": 1350,
+   "sent_s": 62.179
+  },
+  {
+   "status": 200,
+   "ms": 1480,
+   "sent_s": 60.902
+  },
+  {
+   "status": 200,
+   "ms": 1328,
+   "sent_s": 62.382
+  },
+  {
+   "status": 200,
+   "ms": 1827,
+   "sent_s": 61.156
+  },
+  {
+   "status": 200,
+   "ms": 1352,
+   "sent_s": 62.983
+  },
+  {
+   "status": 200,
+   "ms": 1809,
+   "sent_s": 61.186
+  },
+  {
+   "status": 200,
+   "ms": 1298,
+   "sent_s": 62.994
+  },
+  {
+   "status": 200,
+   "ms": 1303,
+   "sent_s": 62.266
+  },
+  {
+   "status": 200,
+   "ms": 1157,
+   "sent_s": 63.569
+  },
+  {
+   "status": 200,
+   "ms": 1318,
+   "sent_s": 62.662
+  },
+  {
+   "status": 200,
+   "ms": 1137,
+   "sent_s": 63.98
+  },
+  {
+   "status": 200,
+   "ms": 1152,
+   "sent_s": 64.285
+  },
+  {
+   "status": 200,
+   "ms": 1153,
+   "sent_s": 65.437
+  },
+  {
+   "status": 200,
+   "ms": 1132,
+   "sent_s": 64.566
+  },
+  {
+   "status": 200,
+   "ms": 1215,
+   "sent_s": 65.697
+  },
+  {
+   "status": 200,
+   "ms": 1147,
+   "sent_s": 65.174
+  },
+  {
+   "status": 200,
+   "ms": 1140,
+   "sent_s": 66.321
+  },
+  {
+   "status": 200,
+   "ms": 1232,
+   "sent_s": 65.681
+  },
+  {
+   "status": 200,
+   "ms": 1122,
+   "sent_s": 66.913
+  },
+  {
+   "status": 200,
+   "ms": 1148,
+   "sent_s": 66.746
+  },
+  {
+   "status": 200,
+   "ms": 1374,
+   "sent_s": 67.894
+  },
+  {
+   "status": 200,
+   "ms": 1136,
+   "sent_s": 67.111
+  },
+  {
+   "status": 200,
+   "ms": 1404,
+   "sent_s": 68.248
+  },
+  {
+   "status": 200,
+   "ms": 1385,
+   "sent_s": 68.035
+  },
+  {
+   "status": 200,
+   "ms": 1503,
+   "sent_s": 69.421
+  },
+  {
+   "status": 200,
+   "ms": 1385,
+   "sent_s": 68.086
+  },
+  {
+   "status": 200,
+   "ms": 1518,
+   "sent_s": 69.471
+  },
+  {
+   "status": 200,
+   "ms": 1407,
+   "sent_s": 68.411
+  },
+  {
+   "status": 200,
+   "ms": 1440,
+   "sent_s": 69.818
+  },
+  {
+   "status": 200,
+   "ms": 1351,
+   "sent_s": 68.669
+  },
+  {
+   "status": 200,
+   "ms": 1404,
+   "sent_s": 70.02
+  },
+  {
+   "status": 200,
+   "ms": 1447,
+   "sent_s": 69.198
+  },
+  {
+   "status": 200,
+   "ms": 1404,
+   "sent_s": 70.645
+  },
+  {
+   "status": 200,
+   "ms": 1520,
+   "sent_s": 69.5
+  },
+  {
+   "status": 200,
+   "ms": 1358,
+   "sent_s": 71.019
+  },
+  {
+   "status": 200,
+   "ms": 1425,
+   "sent_s": 69.706
+  },
+  {
+   "status": 200,
+   "ms": 1312,
+   "sent_s": 71.13
+  },
+  {
+   "status": 200,
+   "ms": 1414,
+   "sent_s": 69.986
+  },
+  {
+   "status": 200,
+   "ms": 1247,
+   "sent_s": 71.401
+  },
+  {
+   "status": 200,
+   "ms": 1208,
+   "sent_s": 71.478
+  },
+  {
+   "status": 200,
+   "ms": 953,
+   "sent_s": 72.686
+  }
+ ],
+ "repeat": 1,
+ "model_calls": 240,
+ "model_statuses": {
+  "200": 240
+ },
+ "model_p50_ms": 1089,
+ "model_p95_ms": 1274,
+ "handoffs": {},
+ "each_call": [
+  {
+   "id": 464,
+   "request_id": "req-c5996f00-9f9e-49a7-84ba-d9562ac421a0",
+   "status": 200,
+   "duration_ms": 1039,
+   "tokens_in": 639,
+   "tokens_out": 43
+  },
+  {
+   "id": 465,
+   "request_id": "req-fec69bb4-19b4-441a-9791-c7051743d2c6",
+   "status": 200,
+   "duration_ms": 1031,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 466,
+   "request_id": "req-e5a89583-3c66-4c45-833f-b318ddddc2e7",
+   "status": 200,
+   "duration_ms": 1091,
+   "tokens_in": 639,
+   "tokens_out": 43
+  },
+  {
+   "id": 467,
+   "request_id": "req-86471955-4daa-4eac-99f8-bf319a6c9143",
+   "status": 200,
+   "duration_ms": 1084,
+   "tokens_in": 646,
+   "tokens_out": 42
+  },
+  {
+   "id": 468,
+   "request_id": "req-f19a5646-f2cc-4e26-af89-51ff4011074d",
+   "status": 200,
+   "duration_ms": 1096,
+   "tokens_in": 638,
+   "tokens_out": 41
+  },
+  {
+   "id": 469,
+   "request_id": "req-bb3e6f4d-5a58-43c6-8dd7-65555c4d8b3f",
+   "status": 200,
+   "duration_ms": 1077,
+   "tokens_in": 761,
+   "tokens_out": 40
+  },
+  {
+   "id": 470,
+   "request_id": "req-ddfe45bf-cd8c-4fee-93c9-d0380e9af098",
+   "status": 200,
+   "duration_ms": 1074,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 471,
+   "request_id": "req-015fc0cc-c6ce-45b0-a8ee-a3d28ad9c66c",
+   "status": 200,
+   "duration_ms": 1099,
+   "tokens_in": 638,
+   "tokens_out": 41
+  },
+  {
+   "id": 472,
+   "request_id": "req-d9ecf63b-0236-46da-88f3-4a264b37f99b",
+   "status": 200,
+   "duration_ms": 1043,
+   "tokens_in": 761,
+   "tokens_out": 40
+  },
+  {
+   "id": 473,
+   "request_id": "req-f3c13a34-93f3-4000-8093-bf0da77bcb06",
+   "status": 200,
+   "duration_ms": 1031,
+   "tokens_in": 736,
+   "tokens_out": 40
+  },
+  {
+   "id": 474,
+   "request_id": "req-759047d9-44ce-410b-969f-4d907146ff3f",
+   "status": 200,
+   "duration_ms": 962,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 475,
+   "request_id": "req-9a302cb8-9b7c-4fba-8846-ddfcc74fa8f0",
+   "status": 200,
+   "duration_ms": 922,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 476,
+   "request_id": "req-08cfab34-8772-4ebf-8c46-f08e20d4d4e3",
+   "status": 200,
+   "duration_ms": 960,
+   "tokens_in": 648,
+   "tokens_out": 41
+  },
+  {
+   "id": 477,
+   "request_id": "req-76b16979-5f52-470c-a3e1-b14204ca9354",
+   "status": 200,
+   "duration_ms": 988,
+   "tokens_in": 648,
+   "tokens_out": 42
+  },
+  {
+   "id": 478,
+   "request_id": "req-2ebcfe38-af0d-4c57-a3ad-e6f4723bdc95",
+   "status": 200,
+   "duration_ms": 1045,
+   "tokens_in": 646,
+   "tokens_out": 42
+  },
+  {
+   "id": 479,
+   "request_id": "req-ffb28293-de08-4633-8cd0-6f6cb8df6708",
+   "status": 200,
+   "duration_ms": 994,
+   "tokens_in": 734,
+   "tokens_out": 39
+  },
+  {
+   "id": 480,
+   "request_id": "req-c90f3a55-e6f8-48f1-91fc-d9c61713c16a",
+   "status": 200,
+   "duration_ms": 1040,
+   "tokens_in": 635,
+   "tokens_out": 41
+  },
+  {
+   "id": 481,
+   "request_id": "req-013ca802-e272-4b72-9fbc-5e3a1f86a3c6",
+   "status": 200,
+   "duration_ms": 1040,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 482,
+   "request_id": "req-d0c53d6d-4b45-4b2f-ac60-4754e236704b",
+   "status": 200,
+   "duration_ms": 1071,
+   "tokens_in": 771,
+   "tokens_out": 41
+  },
+  {
+   "id": 483,
+   "request_id": "req-883b1257-1303-485d-9246-8059dff75234",
+   "status": 200,
+   "duration_ms": 1070,
+   "tokens_in": 736,
+   "tokens_out": 40
+  },
+  {
+   "id": 484,
+   "request_id": "req-27a01b74-6a50-4c15-b42a-77e64f407205",
+   "status": 200,
+   "duration_ms": 1116,
+   "tokens_in": 645,
+   "tokens_out": 43
+  },
+  {
+   "id": 485,
+   "request_id": "req-835aca4e-04f2-43fc-b42a-35f5cfed97eb",
+   "status": 200,
+   "duration_ms": 1028,
+   "tokens_in": 720,
+   "tokens_out": 39
+  },
+  {
+   "id": 486,
+   "request_id": "req-30b6b98b-369a-4b0d-976b-8f331eae2c27",
+   "status": 200,
+   "duration_ms": 1030,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 487,
+   "request_id": "req-8f714299-3d32-4acc-b853-abea3c72dd6e",
+   "status": 200,
+   "duration_ms": 1013,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 488,
+   "request_id": "req-4e1ab06d-6957-4cdb-b67a-5ec980caea39",
+   "status": 200,
+   "duration_ms": 1041,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 489,
+   "request_id": "req-1944a452-984f-41c6-b142-fc0ca37639c4",
+   "status": 200,
+   "duration_ms": 955,
+   "tokens_in": 770,
+   "tokens_out": 41
+  },
+  {
+   "id": 490,
+   "request_id": "req-db319ec5-44d7-4146-9062-faa21ae16bff",
+   "status": 200,
+   "duration_ms": 898,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 491,
+   "request_id": "req-017dc532-48e5-46fd-acb4-eae1f7a552a9",
+   "status": 200,
+   "duration_ms": 898,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 492,
+   "request_id": "req-845c9519-3d4f-4c2a-880d-47e0e2b5e186",
+   "status": 200,
+   "duration_ms": 891,
+   "tokens_in": 637,
+   "tokens_out": 41
+  },
+  {
+   "id": 493,
+   "request_id": "req-164b8c5f-7d6c-4d48-a16a-1d939fef0a2c",
+   "status": 200,
+   "duration_ms": 1012,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 494,
+   "request_id": "req-fa4cbc83-1c8a-4569-9057-f97836db4945",
+   "status": 200,
+   "duration_ms": 1043,
+   "tokens_in": 645,
+   "tokens_out": 43
+  },
+  {
+   "id": 495,
+   "request_id": "req-d08ffba7-5309-48d5-89f8-f84e29434e29",
+   "status": 200,
+   "duration_ms": 1056,
+   "tokens_in": 652,
+   "tokens_out": 42
+  },
+  {
+   "id": 496,
+   "request_id": "req-4ba55808-7ef3-4edd-b249-34958ae2dfa6",
+   "status": 200,
+   "duration_ms": 1021,
+   "tokens_in": 754,
+   "tokens_out": 39
+  },
+  {
+   "id": 497,
+   "request_id": "req-7a95beea-c963-4128-8e48-95d9ff703ab8",
+   "status": 200,
+   "duration_ms": 1107,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 498,
+   "request_id": "req-8532294b-127e-46b7-871b-eb3ea2b439ab",
+   "status": 200,
+   "duration_ms": 1049,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 499,
+   "request_id": "req-a2465f7f-6796-4ec8-8e8c-9920f0170da0",
+   "status": 200,
+   "duration_ms": 1038,
+   "tokens_in": 770,
+   "tokens_out": 41
+  },
+  {
+   "id": 500,
+   "request_id": "req-624ee3f1-132a-4de2-af71-eae6e0ad14f5",
+   "status": 200,
+   "duration_ms": 933,
+   "tokens_in": 771,
+   "tokens_out": 39
+  },
+  {
+   "id": 501,
+   "request_id": "req-e8fe37c6-e7b5-44a6-819c-eb7dfc98a496",
+   "status": 200,
+   "duration_ms": 847,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 502,
+   "request_id": "req-119f716c-d4cc-495c-bad1-dd03f8c26d41",
+   "status": 200,
+   "duration_ms": 864,
+   "tokens_in": 640,
+   "tokens_out": 42
+  },
+  {
+   "id": 503,
+   "request_id": "req-de47a733-a56d-495f-9bde-7cdbcc54beeb",
+   "status": 200,
+   "duration_ms": 877,
+   "tokens_in": 643,
+   "tokens_out": 42
+  },
+  {
+   "id": 504,
+   "request_id": "req-bf4af43d-0afc-4cc3-bee1-828113dc8d00",
+   "status": 200,
+   "duration_ms": 820,
+   "tokens_in": 757,
+   "tokens_out": 40
+  },
+  {
+   "id": 505,
+   "request_id": "req-57ed1167-453c-484b-b111-a346a4684b59",
+   "status": 200,
+   "duration_ms": 780,
+   "tokens_in": 733,
+   "tokens_out": 40
+  },
+  {
+   "id": 506,
+   "request_id": "req-d0fa1096-4c32-446b-8379-5423a06923a8",
+   "status": 200,
+   "duration_ms": 1086,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 507,
+   "request_id": "req-1175fe30-d6d0-4be1-8df5-d921bb4f6f65",
+   "status": 200,
+   "duration_ms": 1076,
+   "tokens_in": 637,
+   "tokens_out": 41
+  },
+  {
+   "id": 508,
+   "request_id": "req-07a6dbf6-94c0-4a12-8c7d-b40a4d92703c",
+   "status": 200,
+   "duration_ms": 1089,
+   "tokens_in": 646,
+   "tokens_out": 42
+  },
+  {
+   "id": 509,
+   "request_id": "req-4cb5796e-fd06-4dff-a6af-1d1d4ba4c65b",
+   "status": 200,
+   "duration_ms": 1105,
+   "tokens_in": 639,
+   "tokens_out": 43
+  },
+  {
+   "id": 510,
+   "request_id": "req-eadd9991-f4b7-48d6-bd24-7d24bdb88e86",
+   "status": 200,
+   "duration_ms": 1131,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 511,
+   "request_id": "req-7b7b3155-d54d-4267-9f58-d61d7da5fd52",
+   "status": 200,
+   "duration_ms": 1242,
+   "tokens_in": 652,
+   "tokens_out": 42
+  },
+  {
+   "id": 512,
+   "request_id": "req-4aa1499b-c577-4d0f-ac06-4d343d815311",
+   "status": 200,
+   "duration_ms": 1167,
+   "tokens_in": 754,
+   "tokens_out": 39
+  },
+  {
+   "id": 513,
+   "request_id": "req-66b26a65-da10-4b41-9ccd-52f59252af16",
+   "status": 200,
+   "duration_ms": 1197,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 514,
+   "request_id": "req-88b6760d-151c-4a13-ae32-2a7e9d4a8b92",
+   "status": 200,
+   "duration_ms": 1197,
+   "tokens_in": 634,
+   "tokens_out": 39
+  },
+  {
+   "id": 515,
+   "request_id": "req-c0acf654-4535-4aa4-950f-bfb5c84d5be0",
+   "status": 200,
+   "duration_ms": 1228,
+   "tokens_in": 736,
+   "tokens_out": 40
+  },
+  {
+   "id": 516,
+   "request_id": "req-43ed447d-4a50-4bd5-8392-dfa31c3f4aed",
+   "status": 200,
+   "duration_ms": 1205,
+   "tokens_in": 761,
+   "tokens_out": 40
+  },
+  {
+   "id": 517,
+   "request_id": "req-8aa8c3c0-57ce-469c-a1bd-6b975e054b4f",
+   "status": 200,
+   "duration_ms": 1160,
+   "tokens_in": 634,
+   "tokens_out": 39
+  },
+  {
+   "id": 518,
+   "request_id": "req-34d43ad2-eb1a-4bd2-a4d3-99c6bea5289e",
+   "status": 200,
+   "duration_ms": 1078,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 519,
+   "request_id": "req-858f503f-6a49-48f2-9002-364ea68b0064",
+   "status": 200,
+   "duration_ms": 1379,
+   "tokens_in": 635,
+   "tokens_out": 41
+  },
+  {
+   "id": 520,
+   "request_id": "req-ff715a44-0c83-4d6c-b1fa-628375d02c2f",
+   "status": 200,
+   "duration_ms": 1038,
+   "tokens_in": 771,
+   "tokens_out": 39
+  },
+  {
+   "id": 521,
+   "request_id": "req-1b38d0bc-09c3-480e-a24d-e4bd0737012a",
+   "status": 200,
+   "duration_ms": 1069,
+   "tokens_in": 747,
+   "tokens_out": 40
+  },
+  {
+   "id": 522,
+   "request_id": "req-bb65d009-faff-418c-83ff-83eb2535245c",
+   "status": 200,
+   "duration_ms": 1057,
+   "tokens_in": 747,
+   "tokens_out": 40
+  },
+  {
+   "id": 523,
+   "request_id": "req-6cab9d03-fee3-44d9-b576-04a45f90d806",
+   "status": 200,
+   "duration_ms": 1087,
+   "tokens_in": 638,
+   "tokens_out": 41
+  },
+  {
+   "id": 524,
+   "request_id": "req-0bb9b296-7ad9-4121-b41a-8d05c7799da4",
+   "status": 200,
+   "duration_ms": 1021,
+   "tokens_in": 720,
+   "tokens_out": 39
+  },
+  {
+   "id": 525,
+   "request_id": "req-2321ac44-8f5b-4e5a-a125-51d4e6fccce4",
+   "status": 200,
+   "duration_ms": 1092,
+   "tokens_in": 648,
+   "tokens_out": 42
+  },
+  {
+   "id": 526,
+   "request_id": "req-4ea3e646-3edd-4ad7-8642-4bb3cdab9c57",
+   "status": 200,
+   "duration_ms": 1077,
+   "tokens_in": 640,
+   "tokens_out": 42
+  },
+  {
+   "id": 527,
+   "request_id": "req-698a0731-4fd9-43a4-8b64-a1275f9e682c",
+   "status": 200,
+   "duration_ms": 1076,
+   "tokens_in": 645,
+   "tokens_out": 43
+  },
+  {
+   "id": 528,
+   "request_id": "req-307c8c2f-1dce-4759-bbbd-8422cd125c9a",
+   "status": 200,
+   "duration_ms": 1012,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 529,
+   "request_id": "req-1177d71d-4ea0-4921-bebb-f18346f776ae",
+   "status": 200,
+   "duration_ms": 1055,
+   "tokens_in": 771,
+   "tokens_out": 41
+  },
+  {
+   "id": 530,
+   "request_id": "req-4ff6f570-1edd-484c-b41f-477321d928d8",
+   "status": 200,
+   "duration_ms": 1122,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 531,
+   "request_id": "req-9503f48c-e3f1-400b-bd02-054641a094d8",
+   "status": 200,
+   "duration_ms": 1053,
+   "tokens_in": 757,
+   "tokens_out": 40
+  },
+  {
+   "id": 532,
+   "request_id": "req-266c3637-14da-4d93-bbde-1ecd33f9263f",
+   "status": 200,
+   "duration_ms": 1062,
+   "tokens_in": 770,
+   "tokens_out": 41
+  },
+  {
+   "id": 533,
+   "request_id": "req-cbffcc64-42b1-4f77-a019-0d33ed1eb063",
+   "status": 200,
+   "duration_ms": 1075,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 534,
+   "request_id": "req-130cc0c4-a120-46d1-bc00-075c321fe93b",
+   "status": 200,
+   "duration_ms": 1015,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 535,
+   "request_id": "req-db81cb64-952e-42cc-9faa-53c90ecec19e",
+   "status": 200,
+   "duration_ms": 1045,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 536,
+   "request_id": "req-bba53a14-8a9f-4850-bc31-d21549a28be2",
+   "status": 200,
+   "duration_ms": 991,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 537,
+   "request_id": "req-2a5d1c9b-4b53-4e90-af3b-f615cef914c1",
+   "status": 200,
+   "duration_ms": 1030,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 538,
+   "request_id": "req-1a4968bb-a2b4-4dc9-b679-2a5af019b8b7",
+   "status": 200,
+   "duration_ms": 1020,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 539,
+   "request_id": "req-c4652e17-d0b1-46fd-ad78-6b6ba44485b8",
+   "status": 200,
+   "duration_ms": 1089,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 540,
+   "request_id": "req-1f4122e0-b8d0-47ce-b201-b78d79cf5e7d",
+   "status": 200,
+   "duration_ms": 1030,
+   "tokens_in": 636,
+   "tokens_out": 41
+  },
+  {
+   "id": 541,
+   "request_id": "req-35d826b9-5f69-4039-9d69-b575fbee2575",
+   "status": 200,
+   "duration_ms": 1001,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 542,
+   "request_id": "req-5913a231-21e2-442f-9b1d-0e7ac653ac4d",
+   "status": 200,
+   "duration_ms": 1086,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 543,
+   "request_id": "req-fce97042-f6b7-447c-8fb2-668225a31ee5",
+   "status": 200,
+   "duration_ms": 1025,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 544,
+   "request_id": "req-ccdbd211-6dbc-4072-a1f2-8774aa3892e4",
+   "status": 200,
+   "duration_ms": 999,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 545,
+   "request_id": "req-95cd07ea-f00e-42a7-90c8-a573d9f80f98",
+   "status": 200,
+   "duration_ms": 1059,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 546,
+   "request_id": "req-fa429b5a-4344-4b71-b81f-fa246e622537",
+   "status": 200,
+   "duration_ms": 1059,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 547,
+   "request_id": "req-b9f1d3cf-9837-4928-b83f-6d0894da4d98",
+   "status": 200,
+   "duration_ms": 1154,
+   "tokens_in": 639,
+   "tokens_out": 43
+  },
+  {
+   "id": 548,
+   "request_id": "req-f6edcdf7-95c7-49cf-9882-40387d6e4dc6",
+   "status": 200,
+   "duration_ms": 1170,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 549,
+   "request_id": "req-8ae02650-c595-46d8-b008-d17bddbec727",
+   "status": 200,
+   "duration_ms": 1164,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 550,
+   "request_id": "req-ede18035-1648-416e-b9e4-137749544f25",
+   "status": 200,
+   "duration_ms": 1210,
+   "tokens_in": 652,
+   "tokens_out": 42
+  },
+  {
+   "id": 551,
+   "request_id": "req-6df819d7-e23c-4599-8d4e-5a3e95a7afc3",
+   "status": 200,
+   "duration_ms": 1192,
+   "tokens_in": 643,
+   "tokens_out": 42
+  },
+  {
+   "id": 552,
+   "request_id": "req-8e2672b2-8c0a-4b46-8e8c-e65ce448c528",
+   "status": 200,
+   "duration_ms": 1190,
+   "tokens_in": 643,
+   "tokens_out": 42
+  },
+  {
+   "id": 553,
+   "request_id": "req-1819224e-ee88-4305-96bf-3f4ca863b34e",
+   "status": 200,
+   "duration_ms": 1103,
+   "tokens_in": 761,
+   "tokens_out": 40
+  },
+  {
+   "id": 554,
+   "request_id": "req-f24a3b3f-12e5-4789-9684-9a6bcdc5819f",
+   "status": 200,
+   "duration_ms": 1136,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 555,
+   "request_id": "req-ca40aedc-5aed-412c-abf2-d6645a562465",
+   "status": 200,
+   "duration_ms": 1093,
+   "tokens_in": 771,
+   "tokens_out": 39
+  },
+  {
+   "id": 556,
+   "request_id": "req-fd5bcfbe-dbf9-46ca-9d80-c70ef395920a",
+   "status": 200,
+   "duration_ms": 1168,
+   "tokens_in": 648,
+   "tokens_out": 42
+  },
+  {
+   "id": 557,
+   "request_id": "req-3273f590-de0a-4e47-ada4-065ae1aa0bed",
+   "status": 200,
+   "duration_ms": 1086,
+   "tokens_in": 733,
+   "tokens_out": 40
+  },
+  {
+   "id": 558,
+   "request_id": "req-99cd76db-9e4f-4e23-8134-6ed10382314d",
+   "status": 200,
+   "duration_ms": 1060,
+   "tokens_in": 733,
+   "tokens_out": 40
+  },
+  {
+   "id": 559,
+   "request_id": "req-e1abe782-3c83-4976-b526-013988183793",
+   "status": 200,
+   "duration_ms": 1077,
+   "tokens_in": 645,
+   "tokens_out": 43
+  },
+  {
+   "id": 560,
+   "request_id": "req-15e0bf6b-7540-42b1-aa4d-dda70fb48bd1",
+   "status": 200,
+   "duration_ms": 930,
+   "tokens_in": 771,
+   "tokens_out": 41
+  },
+  {
+   "id": 561,
+   "request_id": "req-775f8c9a-1500-4fb6-9660-e54078254e96",
+   "status": 200,
+   "duration_ms": 821,
+   "tokens_in": 770,
+   "tokens_out": 41
+  },
+  {
+   "id": 562,
+   "request_id": "req-8df76486-de80-4b83-ad67-30f31fa92f3b",
+   "status": 200,
+   "duration_ms": 916,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 563,
+   "request_id": "req-316fb86e-195f-4383-9c4a-5cd93dc85143",
+   "status": 200,
+   "duration_ms": 800,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 564,
+   "request_id": "req-8a298acb-23a8-4f32-9c85-bdd04a70a5bc",
+   "status": 200,
+   "duration_ms": 869,
+   "tokens_in": 643,
+   "tokens_out": 42
+  },
+  {
+   "id": 565,
+   "request_id": "req-8f81c31f-128b-4b75-941a-59ff02243b66",
+   "status": 200,
+   "duration_ms": 860,
+   "tokens_in": 638,
+   "tokens_out": 41
+  },
+  {
+   "id": 566,
+   "request_id": "req-9699e0c9-ec3a-4173-9d47-369e9ad67f21",
+   "status": 200,
+   "duration_ms": 906,
+   "tokens_in": 733,
+   "tokens_out": 40
+  },
+  {
+   "id": 567,
+   "request_id": "req-0f53fd36-0d3a-4341-86d9-adef9312a510",
+   "status": 200,
+   "duration_ms": 900,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 568,
+   "request_id": "req-dfdbeb53-00d2-40a0-9f35-1409d6c48348",
+   "status": 200,
+   "duration_ms": 984,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 569,
+   "request_id": "req-20c2c6be-5605-4f0f-98b2-7328cfcf37ce",
+   "status": 200,
+   "duration_ms": 968,
+   "tokens_in": 638,
+   "tokens_out": 41
+  },
+  {
+   "id": 570,
+   "request_id": "req-a0634b24-0c34-4b1e-b894-7200377e42e2",
+   "status": 200,
+   "duration_ms": 953,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 571,
+   "request_id": "req-f27a9742-7806-41c4-8c0f-db0d25b22dfc",
+   "status": 200,
+   "duration_ms": 977,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 572,
+   "request_id": "req-961e20df-85ce-49c3-9010-e5848eab1122",
+   "status": 200,
+   "duration_ms": 1086,
+   "tokens_in": 635,
+   "tokens_out": 41
+  },
+  {
+   "id": 573,
+   "request_id": "req-aaf8a382-658a-4e92-ab8e-91efabacf02f",
+   "status": 200,
+   "duration_ms": 1113,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 574,
+   "request_id": "req-9038a0c8-ec70-4739-afdb-59e785720947",
+   "status": 200,
+   "duration_ms": 1183,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 575,
+   "request_id": "req-e99f6246-8fd9-4d7d-8065-fff85756eec7",
+   "status": 200,
+   "duration_ms": 1244,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 576,
+   "request_id": "req-2c8fee3d-6572-4c37-a097-6691f804ba40",
+   "status": 200,
+   "duration_ms": 1223,
+   "tokens_in": 635,
+   "tokens_out": 41
+  },
+  {
+   "id": 577,
+   "request_id": "req-b4fa716a-1489-4150-a38b-283c6c125417",
+   "status": 200,
+   "duration_ms": 1284,
+   "tokens_in": 648,
+   "tokens_out": 42
+  },
+  {
+   "id": 578,
+   "request_id": "req-716100f3-c34a-4938-9025-89f411825210",
+   "status": 200,
+   "duration_ms": 1263,
+   "tokens_in": 652,
+   "tokens_out": 42
+  },
+  {
+   "id": 579,
+   "request_id": "req-3cbd2daf-7d91-49a8-847e-ca75d4ba5492",
+   "status": 200,
+   "duration_ms": 1209,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 580,
+   "request_id": "req-44c56c9b-f215-4297-91f6-777511c655db",
+   "status": 200,
+   "duration_ms": 1184,
+   "tokens_in": 720,
+   "tokens_out": 39
+  },
+  {
+   "id": 581,
+   "request_id": "req-4c3fab12-36f4-453c-97af-612a904be57d",
+   "status": 200,
+   "duration_ms": 1274,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 582,
+   "request_id": "req-a7242229-72f9-4beb-8a18-3757faef1d44",
+   "status": 200,
+   "duration_ms": 1211,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 583,
+   "request_id": "req-db35a1e5-5579-43d4-bcda-12aa21d482de",
+   "status": 200,
+   "duration_ms": 1181,
+   "tokens_in": 720,
+   "tokens_out": 39
+  },
+  {
+   "id": 584,
+   "request_id": "req-c501212c-7c73-42ac-ae28-3019e513abf7",
+   "status": 200,
+   "duration_ms": 1212,
+   "tokens_in": 636,
+   "tokens_out": 41
+  },
+  {
+   "id": 585,
+   "request_id": "req-de985cac-bd34-401c-b2ae-992ebad22692",
+   "status": 200,
+   "duration_ms": 1238,
+   "tokens_in": 640,
+   "tokens_out": 42
+  },
+  {
+   "id": 586,
+   "request_id": "req-49bc0bf9-4a09-4ca7-a434-3a2b839c81eb",
+   "status": 200,
+   "duration_ms": 1205,
+   "tokens_in": 771,
+   "tokens_out": 41
+  },
+  {
+   "id": 587,
+   "request_id": "req-8a524310-6ec7-4623-92a7-92596612c0ac",
+   "status": 200,
+   "duration_ms": 1142,
+   "tokens_in": 771,
+   "tokens_out": 39
+  },
+  {
+   "id": 588,
+   "request_id": "req-8eb6b55e-4711-4cc3-aa24-a4b75492f4b6",
+   "status": 200,
+   "duration_ms": 1284,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 589,
+   "request_id": "req-f9b09cde-f55e-416b-a29f-8f6640ec81d0",
+   "status": 200,
+   "duration_ms": 1135,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 590,
+   "request_id": "req-334c946a-8ac5-4b6e-a929-2d96f0d76005",
+   "status": 200,
+   "duration_ms": 1411,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 591,
+   "request_id": "req-ce7261ad-1d71-4971-8703-5e4d12cf9813",
+   "status": 200,
+   "duration_ms": 1049,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 592,
+   "request_id": "req-18d04f99-fb04-4039-8bda-ef2049fe173e",
+   "status": 200,
+   "duration_ms": 1034,
+   "tokens_in": 634,
+   "tokens_out": 39
+  },
+  {
+   "id": 593,
+   "request_id": "req-7b381e3c-1e1a-4a34-bd15-b3bf081ee3f4",
+   "status": 200,
+   "duration_ms": 1069,
+   "tokens_in": 757,
+   "tokens_out": 40
+  },
+  {
+   "id": 594,
+   "request_id": "req-a68563ba-a10f-4797-9948-5f73fb03f962",
+   "status": 200,
+   "duration_ms": 1045,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 595,
+   "request_id": "req-37996b4f-505e-4032-a8a8-5734b12f9d06",
+   "status": 200,
+   "duration_ms": 955,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 596,
+   "request_id": "req-5f1e883b-165e-4f99-aa9f-2ecbed944196",
+   "status": 200,
+   "duration_ms": 904,
+   "tokens_in": 747,
+   "tokens_out": 40
+  },
+  {
+   "id": 597,
+   "request_id": "req-7e5c8c43-bc76-41eb-a5b0-7200accd012e",
+   "status": 200,
+   "duration_ms": 870,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 598,
+   "request_id": "req-b7b526a5-d4c5-41ad-b320-05923dc84923",
+   "status": 200,
+   "duration_ms": 897,
+   "tokens_in": 648,
+   "tokens_out": 41
+  },
+  {
+   "id": 599,
+   "request_id": "req-7797aae5-cdf1-4952-8c0b-30a6a71d5790",
+   "status": 200,
+   "duration_ms": 792,
+   "tokens_in": 734,
+   "tokens_out": 39
+  },
+  {
+   "id": 600,
+   "request_id": "req-7e585e30-3500-4b38-b703-49e3a504e1e6",
+   "status": 200,
+   "duration_ms": 956,
+   "tokens_in": 643,
+   "tokens_out": 42
+  },
+  {
+   "id": 601,
+   "request_id": "req-35cb379a-7d20-430f-bedb-5ad2f65497a3",
+   "status": 200,
+   "duration_ms": 1033,
+   "tokens_in": 643,
+   "tokens_out": 42
+  },
+  {
+   "id": 602,
+   "request_id": "req-f7715b73-b195-4ef6-9b82-5b89c1491c5c",
+   "status": 200,
+   "duration_ms": 1179,
+   "tokens_in": 640,
+   "tokens_out": 42
+  },
+  {
+   "id": 603,
+   "request_id": "req-3345ceb1-6e84-44fb-abce-930c31613912",
+   "status": 200,
+   "duration_ms": 1140,
+   "tokens_in": 733,
+   "tokens_out": 40
+  },
+  {
+   "id": 604,
+   "request_id": "req-e3f3ed05-9e7d-420b-a26a-6268dec4269a",
+   "status": 200,
+   "duration_ms": 1141,
+   "tokens_in": 733,
+   "tokens_out": 40
+  },
+  {
+   "id": 605,
+   "request_id": "req-23239729-4f5e-4e6d-b277-ead5646d5d18",
+   "status": 200,
+   "duration_ms": 1159,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 606,
+   "request_id": "req-85cf01b7-fc61-4a6c-bd1b-df3afdcdb802",
+   "status": 200,
+   "duration_ms": 1239,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 607,
+   "request_id": "req-5a1163de-e098-4a2b-a350-6d06e18a63c8",
+   "status": 200,
+   "duration_ms": 1200,
+   "tokens_in": 637,
+   "tokens_out": 41
+  },
+  {
+   "id": 608,
+   "request_id": "req-e50f4306-2999-41ab-b8d9-925c14f49bcf",
+   "status": 200,
+   "duration_ms": 1235,
+   "tokens_in": 646,
+   "tokens_out": 42
+  },
+  {
+   "id": 609,
+   "request_id": "req-d3a433b6-3de0-4a9d-9dcb-6c0f9fd47714",
+   "status": 200,
+   "duration_ms": 1156,
+   "tokens_in": 757,
+   "tokens_out": 40
+  },
+  {
+   "id": 610,
+   "request_id": "req-bd58f567-73fb-47fd-8acf-b1996d77ffbf",
+   "status": 200,
+   "duration_ms": 1229,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 611,
+   "request_id": "req-fd8b12cc-ff30-440d-b132-c14d4570f3e6",
+   "status": 200,
+   "duration_ms": 1167,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 612,
+   "request_id": "req-e603cfe7-9de0-48a0-8cba-8c900b621eab",
+   "status": 200,
+   "duration_ms": 1153,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 613,
+   "request_id": "req-233473e8-deff-47b9-9954-5c137b7273a4",
+   "status": 200,
+   "duration_ms": 1131,
+   "tokens_in": 754,
+   "tokens_out": 39
+  },
+  {
+   "id": 614,
+   "request_id": "req-a0738e03-d9c8-4e65-b784-85a510e3c685",
+   "status": 200,
+   "duration_ms": 1129,
+   "tokens_in": 736,
+   "tokens_out": 40
+  },
+  {
+   "id": 615,
+   "request_id": "req-855dd2ce-e7ca-4961-922e-7a35b12865b8",
+   "status": 200,
+   "duration_ms": 1101,
+   "tokens_in": 634,
+   "tokens_out": 39
+  },
+  {
+   "id": 616,
+   "request_id": "req-da96b350-1c92-4f53-ae99-efb42b347608",
+   "status": 200,
+   "duration_ms": 1117,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 617,
+   "request_id": "req-490d2ffe-3fcc-4edd-b9d0-56f2ee3430cc",
+   "status": 200,
+   "duration_ms": 1189,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 618,
+   "request_id": "req-3830cd85-d13b-493a-b4f2-b02f0464305f",
+   "status": 200,
+   "duration_ms": 1176,
+   "tokens_in": 643,
+   "tokens_out": 42
+  },
+  {
+   "id": 619,
+   "request_id": "req-4fdce217-ee1e-4507-b45d-2f91736f6c23",
+   "status": 200,
+   "duration_ms": 1118,
+   "tokens_in": 747,
+   "tokens_out": 40
+  },
+  {
+   "id": 620,
+   "request_id": "req-fb7a98a5-3d6f-4a0e-8280-300088293b8c",
+   "status": 200,
+   "duration_ms": 1189,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 621,
+   "request_id": "req-a65297a9-5895-46b7-87ba-f5d5177eba5b",
+   "status": 200,
+   "duration_ms": 1218,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 622,
+   "request_id": "req-54db5787-cfb5-4a6c-a030-4a3da78eb76b",
+   "status": 200,
+   "duration_ms": 1155,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 623,
+   "request_id": "req-51fc897c-8405-4e03-ac13-a37968b1ee9b",
+   "status": 200,
+   "duration_ms": 1143,
+   "tokens_in": 733,
+   "tokens_out": 40
+  },
+  {
+   "id": 624,
+   "request_id": "req-b4580f8d-063c-420c-a86c-a142aef88144",
+   "status": 200,
+   "duration_ms": 1193,
+   "tokens_in": 636,
+   "tokens_out": 41
+  },
+  {
+   "id": 625,
+   "request_id": "req-7ee8ae43-2da8-420d-9f2a-7ddd0a8a3328",
+   "status": 200,
+   "duration_ms": 1136,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 626,
+   "request_id": "req-2d5fd3cb-7336-43ba-8a07-eab195981e40",
+   "status": 200,
+   "duration_ms": 1192,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 627,
+   "request_id": "req-66c7a1a7-f414-40fb-a68c-c539e0e69ffc",
+   "status": 200,
+   "duration_ms": 1111,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 628,
+   "request_id": "req-12933f94-c9f6-4c64-b201-5fde26de14ea",
+   "status": 200,
+   "duration_ms": 1070,
+   "tokens_in": 635,
+   "tokens_out": 41
+  },
+  {
+   "id": 629,
+   "request_id": "req-ba9ba19b-f25e-447e-9dd6-353c73197336",
+   "status": 200,
+   "duration_ms": 1019,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 630,
+   "request_id": "req-8f6d309d-3152-4539-9664-db5f151e8e08",
+   "status": 200,
+   "duration_ms": 1080,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 631,
+   "request_id": "req-090baa94-9619-4cac-b032-d4a2f42957de",
+   "status": 200,
+   "duration_ms": 1137,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 632,
+   "request_id": "req-2aaf8d3e-c2f7-4366-9b3f-ac2bbbc07418",
+   "status": 200,
+   "duration_ms": 1110,
+   "tokens_in": 636,
+   "tokens_out": 41
+  },
+  {
+   "id": 633,
+   "request_id": "req-83d03ed7-e401-45c8-b256-c9eeb4d1292f",
+   "status": 200,
+   "duration_ms": 1066,
+   "tokens_in": 720,
+   "tokens_out": 39
+  },
+  {
+   "id": 634,
+   "request_id": "req-69e08f5f-757e-40d6-865d-0d35f04f043d",
+   "status": 200,
+   "duration_ms": 1154,
+   "tokens_in": 648,
+   "tokens_out": 42
+  },
+  {
+   "id": 635,
+   "request_id": "req-48c39528-3b27-4c8f-a936-aa6f0badb2d5",
+   "status": 200,
+   "duration_ms": 1130,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 636,
+   "request_id": "req-7868d6ea-6e91-44eb-88c7-00befba83225",
+   "status": 200,
+   "duration_ms": 1175,
+   "tokens_in": 652,
+   "tokens_out": 42
+  },
+  {
+   "id": 637,
+   "request_id": "req-3a8e0c59-76fd-457a-9c54-bd473aa26335",
+   "status": 200,
+   "duration_ms": 1109,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 638,
+   "request_id": "req-a665af24-ee41-42a8-a116-2653a5403fa4",
+   "status": 200,
+   "duration_ms": 1150,
+   "tokens_in": 648,
+   "tokens_out": 41
+  },
+  {
+   "id": 639,
+   "request_id": "req-b88feaad-a48d-405b-8938-d923d206f1d8",
+   "status": 200,
+   "duration_ms": 1165,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 640,
+   "request_id": "req-964fb22d-5dd7-4bc2-9319-6b15898aee1b",
+   "status": 200,
+   "duration_ms": 1139,
+   "tokens_in": 771,
+   "tokens_out": 41
+  },
+  {
+   "id": 641,
+   "request_id": "req-fc590a2f-d524-48cb-8bcf-e2da39e3accf",
+   "status": 200,
+   "duration_ms": 1146,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 642,
+   "request_id": "req-8f513188-7762-449f-abaf-f590c9c48318",
+   "status": 200,
+   "duration_ms": 1044,
+   "tokens_in": 771,
+   "tokens_out": 39
+  },
+  {
+   "id": 643,
+   "request_id": "req-a3c7ab37-3314-481b-9ca3-1366661fe7b8",
+   "status": 200,
+   "duration_ms": 1018,
+   "tokens_in": 734,
+   "tokens_out": 39
+  },
+  {
+   "id": 644,
+   "request_id": "req-76da98d9-2a2c-439c-9cea-3e8828077da7",
+   "status": 200,
+   "duration_ms": 990,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 645,
+   "request_id": "req-27213390-c0bd-45af-a09e-85849d8a169f",
+   "status": 200,
+   "duration_ms": 888,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 646,
+   "request_id": "req-9c2263d0-5194-4be2-851d-7d95aeba5ca6",
+   "status": 200,
+   "duration_ms": 1005,
+   "tokens_in": 639,
+   "tokens_out": 43
+  },
+  {
+   "id": 647,
+   "request_id": "req-3240f79f-8596-4238-89b2-77dd3312232d",
+   "status": 200,
+   "duration_ms": 1112,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 648,
+   "request_id": "req-2e06f6ea-1a8b-4494-a5f8-9fb79c3037d5",
+   "status": 200,
+   "duration_ms": 1095,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 649,
+   "request_id": "req-fc355ed9-0f7f-45a5-8299-6cee39f917fb",
+   "status": 200,
+   "duration_ms": 1072,
+   "tokens_in": 637,
+   "tokens_out": 41
+  },
+  {
+   "id": 650,
+   "request_id": "req-903939c0-cfc5-431d-a995-0768f4b55091",
+   "status": 200,
+   "duration_ms": 1155,
+   "tokens_in": 761,
+   "tokens_out": 40
+  },
+  {
+   "id": 651,
+   "request_id": "req-dd5e9355-7bea-436d-8c4e-f1ebd6ee16bd",
+   "status": 200,
+   "duration_ms": 1119,
+   "tokens_in": 634,
+   "tokens_out": 39
+  },
+  {
+   "id": 652,
+   "request_id": "req-32e95e43-cd03-4baf-a8d5-f8287efd52ca",
+   "status": 200,
+   "duration_ms": 1204,
+   "tokens_in": 637,
+   "tokens_out": 41
+  },
+  {
+   "id": 653,
+   "request_id": "req-8a2a2fcf-4f1e-46aa-be0d-b6624f94b97b",
+   "status": 200,
+   "duration_ms": 1185,
+   "tokens_in": 634,
+   "tokens_out": 39
+  },
+  {
+   "id": 654,
+   "request_id": "req-c057262e-45db-4160-8223-e1877ca75ef5",
+   "status": 200,
+   "duration_ms": 1240,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 655,
+   "request_id": "req-0663b640-06e2-4450-b4d0-e3ce3fbc0be0",
+   "status": 200,
+   "duration_ms": 1232,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 656,
+   "request_id": "req-30219638-dfa5-4308-836e-242d2d600756",
+   "status": 200,
+   "duration_ms": 1194,
+   "tokens_in": 754,
+   "tokens_out": 39
+  },
+  {
+   "id": 657,
+   "request_id": "req-57f12a30-c36f-40d9-814a-2021aafe7fdd",
+   "status": 200,
+   "duration_ms": 1295,
+   "tokens_in": 638,
+   "tokens_out": 41
+  },
+  {
+   "id": 658,
+   "request_id": "req-6bbe0391-1b79-453e-a41d-63ae380ba9f6",
+   "status": 200,
+   "duration_ms": 1281,
+   "tokens_in": 648,
+   "tokens_out": 41
+  },
+  {
+   "id": 659,
+   "request_id": "req-7ee6622e-08f7-44ec-b879-e4b4ecb134f8",
+   "status": 200,
+   "duration_ms": 1310,
+   "tokens_in": 640,
+   "tokens_out": 42
+  },
+  {
+   "id": 660,
+   "request_id": "req-dc0cc81c-71ab-42ef-baa1-9455b39221bd",
+   "status": 200,
+   "duration_ms": 1254,
+   "tokens_in": 747,
+   "tokens_out": 40
+  },
+  {
+   "id": 661,
+   "request_id": "req-9c4bacee-2238-4b12-804d-6cd9f3d4078d",
+   "status": 200,
+   "duration_ms": 1349,
+   "tokens_in": 754,
+   "tokens_out": 39
+  },
+  {
+   "id": 662,
+   "request_id": "req-8df0dd55-bb4b-45a9-9515-004ada8fcafc",
+   "status": 200,
+   "duration_ms": 1310,
+   "tokens_in": 747,
+   "tokens_out": 40
+  },
+  {
+   "id": 663,
+   "request_id": "req-b1960dfc-e23b-4aae-9991-45fbab04b300",
+   "status": 200,
+   "duration_ms": 1563,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 664,
+   "request_id": "req-afd51657-0814-4431-9f74-6d6883428f52",
+   "status": 200,
+   "duration_ms": 1556,
+   "tokens_in": 635,
+   "tokens_out": 41
+  },
+  {
+   "id": 665,
+   "request_id": "req-3bbd18f8-8f6f-44e4-9150-3699368b725b",
+   "status": 200,
+   "duration_ms": 1151,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 666,
+   "request_id": "req-4e8ea25b-1e57-42f6-86f5-c03db91bc460",
+   "status": 200,
+   "duration_ms": 1138,
+   "tokens_in": 734,
+   "tokens_out": 39
+  },
+  {
+   "id": 667,
+   "request_id": "req-78612a96-9c6a-443b-b425-d54da8d51a11",
+   "status": 200,
+   "duration_ms": 1183,
+   "tokens_in": 648,
+   "tokens_out": 41
+  },
+  {
+   "id": 668,
+   "request_id": "req-9131deb8-d0dc-4d14-ad53-645cefe09c90",
+   "status": 200,
+   "duration_ms": 1137,
+   "tokens_in": 757,
+   "tokens_out": 40
+  },
+  {
+   "id": 669,
+   "request_id": "req-56f443db-6071-477e-b49a-2a9dddcf8f34",
+   "status": 200,
+   "duration_ms": 1201,
+   "tokens_in": 639,
+   "tokens_out": 43
+  },
+  {
+   "id": 670,
+   "request_id": "req-0e5de93a-eb9b-4261-a116-131e68109cda",
+   "status": 200,
+   "duration_ms": 1054,
+   "tokens_in": 720,
+   "tokens_out": 39
+  },
+  {
+   "id": 671,
+   "request_id": "req-7feb965b-9d76-485c-ace8-7fd721992d23",
+   "status": 200,
+   "duration_ms": 1091,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 672,
+   "request_id": "req-e0dde081-d14c-4449-894d-49fa3f2be3e4",
+   "status": 200,
+   "duration_ms": 977,
+   "tokens_in": 734,
+   "tokens_out": 39
+  },
+  {
+   "id": 673,
+   "request_id": "req-3a952273-f2df-4b2e-bd17-1c1f87c34b2b",
+   "status": 200,
+   "duration_ms": 982,
+   "tokens_in": 761,
+   "tokens_out": 40
+  },
+  {
+   "id": 674,
+   "request_id": "req-f5fbd749-9eb9-412c-a388-8f6be60dbe62",
+   "status": 200,
+   "duration_ms": 1001,
+   "tokens_in": 640,
+   "tokens_out": 42
+  },
+  {
+   "id": 675,
+   "request_id": "req-7f76d0b4-fc94-4b95-8261-1570f13549d3",
+   "status": 200,
+   "duration_ms": 987,
+   "tokens_in": 640,
+   "tokens_out": 42
+  },
+  {
+   "id": 676,
+   "request_id": "req-74ec4547-c20f-4dfa-ac28-7abd564bfa0f",
+   "status": 200,
+   "duration_ms": 1015,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 677,
+   "request_id": "req-3a0af558-702f-4300-b9e5-d8d94a2d9109",
+   "status": 200,
+   "duration_ms": 996,
+   "tokens_in": 757,
+   "tokens_out": 40
+  },
+  {
+   "id": 678,
+   "request_id": "req-d2b1a16d-6cba-474f-918a-3663318692ce",
+   "status": 200,
+   "duration_ms": 993,
+   "tokens_in": 757,
+   "tokens_out": 40
+  },
+  {
+   "id": 679,
+   "request_id": "req-ce229e5e-03b2-4c08-9ead-91a2072b341d",
+   "status": 200,
+   "duration_ms": 1051,
+   "tokens_in": 646,
+   "tokens_out": 42
+  },
+  {
+   "id": 680,
+   "request_id": "req-67cb141a-a108-4989-badc-c8db1fa7087b",
+   "status": 200,
+   "duration_ms": 980,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 681,
+   "request_id": "req-c167521b-35cb-4288-9d20-6924fff9011f",
+   "status": 200,
+   "duration_ms": 1021,
+   "tokens_in": 646,
+   "tokens_out": 42
+  },
+  {
+   "id": 682,
+   "request_id": "req-1dbc93a1-156f-4e45-a1ef-ff165f6f06db",
+   "status": 200,
+   "duration_ms": 959,
+   "tokens_in": 736,
+   "tokens_out": 40
+  },
+  {
+   "id": 683,
+   "request_id": "req-782681c2-4d0b-464e-9aba-9643d9c59bd8",
+   "status": 200,
+   "duration_ms": 1004,
+   "tokens_in": 642,
+   "tokens_out": 42
+  },
+  {
+   "id": 684,
+   "request_id": "req-4a28131e-1276-49a8-888d-cb8be9b34109",
+   "status": 200,
+   "duration_ms": 1101,
+   "tokens_in": 736,
+   "tokens_out": 40
+  },
+  {
+   "id": 685,
+   "request_id": "req-a294bfc2-4b63-4fad-b67d-68b5a8678808",
+   "status": 200,
+   "duration_ms": 1109,
+   "tokens_in": 635,
+   "tokens_out": 40
+  },
+  {
+   "id": 686,
+   "request_id": "req-6338c136-29c6-463b-872f-8c320c7ffd18",
+   "status": 200,
+   "duration_ms": 1145,
+   "tokens_in": 638,
+   "tokens_out": 41
+  },
+  {
+   "id": 687,
+   "request_id": "req-ba9a1a1e-423f-42e3-a8b5-2363087f4700",
+   "status": 200,
+   "duration_ms": 1112,
+   "tokens_in": 758,
+   "tokens_out": 40
+  },
+  {
+   "id": 688,
+   "request_id": "req-0f204f29-202d-4f81-a2f3-a3dc3388a873",
+   "status": 200,
+   "duration_ms": 1201,
+   "tokens_in": 645,
+   "tokens_out": 43
+  },
+  {
+   "id": 689,
+   "request_id": "req-45d18960-5099-438a-9d7a-b0a36cc234a5",
+   "status": 200,
+   "duration_ms": 1186,
+   "tokens_in": 643,
+   "tokens_out": 43
+  },
+  {
+   "id": 690,
+   "request_id": "req-c088dad3-003f-465f-b47f-c9500e73c109",
+   "status": 200,
+   "duration_ms": 1209,
+   "tokens_in": 646,
+   "tokens_out": 42
+  },
+  {
+   "id": 691,
+   "request_id": "req-5ad356f8-1656-46cd-8016-f6d452595470",
+   "status": 200,
+   "duration_ms": 1151,
+   "tokens_in": 759,
+   "tokens_out": 40
+  },
+  {
+   "id": 692,
+   "request_id": "req-a4a27658-c2b5-463f-9d5e-33406c7825df",
+   "status": 200,
+   "duration_ms": 1147,
+   "tokens_in": 726,
+   "tokens_out": 39
+  },
+  {
+   "id": 693,
+   "request_id": "req-b8650d12-5690-4346-8e21-6fcca186104b",
+   "status": 200,
+   "duration_ms": 1282,
+   "tokens_in": 645,
+   "tokens_out": 43
+  },
+  {
+   "id": 694,
+   "request_id": "req-226d6318-9011-43b7-82eb-81485ea5c28e",
+   "status": 200,
+   "duration_ms": 1239,
+   "tokens_in": 634,
+   "tokens_out": 42
+  },
+  {
+   "id": 695,
+   "request_id": "req-f9115ac3-3f04-4407-8b92-8bb369e7a2fc",
+   "status": 200,
+   "duration_ms": 1199,
+   "tokens_in": 770,
+   "tokens_out": 41
+  },
+  {
+   "id": 696,
+   "request_id": "req-447dce87-04a9-4532-9805-9abb4db7e190",
+   "status": 200,
+   "duration_ms": 1192,
+   "tokens_in": 772,
+   "tokens_out": 40
+  },
+  {
+   "id": 697,
+   "request_id": "req-0f08d6d9-6fa7-4ab3-bb35-fdbb12933308",
+   "status": 200,
+   "duration_ms": 1245,
+   "tokens_in": 640,
+   "tokens_out": 42
+  },
+  {
+   "id": 698,
+   "request_id": "req-0eb9c11b-eb71-4f1d-bfab-638336aa87af",
+   "status": 200,
+   "duration_ms": 1132,
+   "tokens_in": 736,
+   "tokens_out": 40
+  },
+  {
+   "id": 699,
+   "request_id": "req-ce8881d1-9608-4374-aad4-83cca7d9024c",
+   "status": 200,
+   "duration_ms": 1108,
+   "tokens_in": 770,
+   "tokens_out": 41
+  },
+  {
+   "id": 700,
+   "request_id": "req-99f299ae-9526-4b81-97fa-e65ab2716417",
+   "status": 200,
+   "duration_ms": 1083,
+   "tokens_in": 724,
+   "tokens_out": 40
+  },
+  {
+   "id": 701,
+   "request_id": "req-ed77ca79-ea7b-43b7-ac7d-c9d13ccbedab",
+   "status": 200,
+   "duration_ms": 1031,
+   "tokens_in": 757,
+   "tokens_out": 40
+  },
+  {
+   "id": 702,
+   "request_id": "req-2e2dba86-b54f-44f8-9bee-f00bca23bb83",
+   "status": 200,
+   "duration_ms": 1068,
+   "tokens_in": 639,
+   "tokens_out": 43
+  },
+  {
+   "id": 703,
+   "request_id": "req-4871834b-6f5c-4ff7-93f4-b2bd3dd2342e",
+   "status": 200,
+   "duration_ms": 799,
+   "tokens_in": 761,
+   "tokens_out": 40
+  }
+ ]
+}

@@ -1,0 +1,2526 @@
+{
+ "rate_per_s": 2.0,
+ "seed": 20261225,
+ "arrivals": [
+  {
+   "at_s": 1.11,
+   "scenario_id": "seats-up-03",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Посчитайте продление: 17 мест, 12 месяцев",
+    "Подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 17,
+     "months": 12,
+     "total": "123868.80"
+    }
+   ]
+  },
+  {
+   "at_s": 1.26,
+   "scenario_id": "seats-up-06",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Расширяемся до 25 мест. Почём продлиться на месяц?",
+    "Да, подходит"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 25,
+     "months": 1,
+     "total": "15525.00"
+    }
+   ]
+  },
+  {
+   "at_s": 1.443,
+   "scenario_id": "seats-up-03",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Посчитайте продление: 17 мест, 12 месяцев",
+    "Подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 17,
+     "months": 12,
+     "total": "123868.80"
+    }
+   ]
+  },
+  {
+   "at_s": 1.658,
+   "scenario_id": "seats-down-03",
+   "client": {
+    "plan": "team",
+    "seats": 10,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим меньше мест: 4 вместо 10, срок год. Сколько выйдет?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 4,
+     "months": 12,
+     "total": "33120.00"
+    }
+   ]
+  },
+  {
+   "at_s": 2.153,
+   "scenario_id": "same-seats-02",
+   "client": {
+    "plan": "team",
+    "seats": 6,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим продлить подписку на полгода без изменений",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 6,
+     "months": 6,
+     "total": "24840.00"
+    }
+   ]
+  },
+  {
+   "at_s": 2.453,
+   "scenario_id": "same-seats-02",
+   "client": {
+    "plan": "team",
+    "seats": 6,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим продлить подписку на полгода без изменений",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 6,
+     "months": 6,
+     "total": "24840.00"
+    }
+   ]
+  },
+  {
+   "at_s": 3.795,
+   "scenario_id": "seats-down-02",
+   "client": {
+    "plan": "team",
+    "seats": 15,
+    "can_sign": true
+   },
+   "turns": [
+    "У нас ушли люди, оставьте 7 мест и продлите на полгода, какая цена?",
+    "Подтверждаю сумму"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 7,
+     "months": 6,
+     "total": "28980.00"
+    }
+   ]
+  },
+  {
+   "at_s": 4.24,
+   "scenario_id": "seats-down-01",
+   "client": {
+    "plan": "team",
+    "seats": 20,
+    "can_sign": true
+   },
+   "turns": [
+    "Сократились: было 20, осталось 12. Сколько за год продления?",
+    "Да, продлеваем"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 12,
+     "months": 12,
+     "total": "87436.80"
+    }
+   ]
+  },
+  {
+   "at_s": 4.709,
+   "scenario_id": "seats-down-03",
+   "client": {
+    "plan": "team",
+    "seats": 10,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим меньше мест: 4 вместо 10, срок год. Сколько выйдет?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 4,
+     "months": 12,
+     "total": "33120.00"
+    }
+   ]
+  },
+  {
+   "at_s": 4.96,
+   "scenario_id": "seats-down-06",
+   "client": {
+    "plan": "team",
+    "seats": 9,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите только 2 места на 6 месяцев",
+    "Да, верно"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 2,
+     "months": 6,
+     "total": "8280.00"
+    }
+   ]
+  },
+  {
+   "at_s": 5.248,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 5.976,
+   "scenario_id": "seats-up-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Нас было 8, станет 14. Сколько будет стоить продление на год?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 14,
+     "months": 12,
+     "total": "102009.60"
+    }
+   ]
+  },
+  {
+   "at_s": 6.423,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 6.562,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 8.722,
+   "scenario_id": "same-seats-04",
+   "client": {
+    "plan": "team",
+    "seats": 21,
+    "can_sign": true
+   },
+   "turns": [
+    "Число мест то же, продление на 3 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 21,
+     "months": 3,
+     "total": "41296.50"
+    }
+   ]
+  },
+  {
+   "at_s": 9.114,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 9.212,
+   "scenario_id": "seats-up-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Нас было 8, станет 14. Сколько будет стоить продление на год?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 14,
+     "months": 12,
+     "total": "102009.60"
+    }
+   ]
+  },
+  {
+   "at_s": 9.539,
+   "scenario_id": "seats-up-02",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Добрый день! Вместо 8 мест нужно 11, продлеваем на 6 месяцев. Какая сумма?",
+    "Согласны, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 6,
+     "total": "43263.00"
+    }
+   ]
+  },
+  {
+   "at_s": 10.159,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 12.186,
+   "scenario_id": "same-seats-05",
+   "client": {
+    "plan": "team",
+    "seats": 5,
+    "can_sign": true
+   },
+   "turns": [
+    "Оставляем столько же мест, продлите на 24 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 24,
+     "total": "70380.00"
+    }
+   ]
+  },
+  {
+   "at_s": 13.013,
+   "scenario_id": "seats-down-05",
+   "client": {
+    "plan": "team",
+    "seats": 12,
+    "can_sign": true
+   },
+   "turns": [
+    "Нам хватит 5 мест на следующий год, посчитайте продление",
+    "Ок, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 12,
+     "total": "41400.00"
+    }
+   ]
+  },
+  {
+   "at_s": 16.559,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 16.628,
+   "scenario_id": "same-seats-04",
+   "client": {
+    "plan": "team",
+    "seats": 21,
+    "can_sign": true
+   },
+   "turns": [
+    "Число мест то же, продление на 3 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 21,
+     "months": 3,
+     "total": "41296.50"
+    }
+   ]
+  },
+  {
+   "at_s": 16.805,
+   "scenario_id": "seats-down-03",
+   "client": {
+    "plan": "team",
+    "seats": 10,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим меньше мест: 4 вместо 10, срок год. Сколько выйдет?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 4,
+     "months": 12,
+     "total": "33120.00"
+    }
+   ]
+  },
+  {
+   "at_s": 16.897,
+   "scenario_id": "seats-up-03",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Посчитайте продление: 17 мест, 12 месяцев",
+    "Подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 17,
+     "months": 12,
+     "total": "123868.80"
+    }
+   ]
+  },
+  {
+   "at_s": 17.776,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 18.125,
+   "scenario_id": "seats-up-02",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Добрый день! Вместо 8 мест нужно 11, продлеваем на 6 месяцев. Какая сумма?",
+    "Согласны, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 6,
+     "total": "43263.00"
+    }
+   ]
+  },
+  {
+   "at_s": 18.285,
+   "scenario_id": "same-seats-06",
+   "client": {
+    "plan": "team",
+    "seats": 11,
+    "can_sign": true
+   },
+   "turns": [
+    "Всё как сейчас, продлеваем на месяц",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 1,
+     "total": "7210.50"
+    }
+   ]
+  },
+  {
+   "at_s": 18.681,
+   "scenario_id": "same-seats-06",
+   "client": {
+    "plan": "team",
+    "seats": 11,
+    "can_sign": true
+   },
+   "turns": [
+    "Всё как сейчас, продлеваем на месяц",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 1,
+     "total": "7210.50"
+    }
+   ]
+  },
+  {
+   "at_s": 19.241,
+   "scenario_id": "seats-down-06",
+   "client": {
+    "plan": "team",
+    "seats": 9,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите только 2 места на 6 месяцев",
+    "Да, верно"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 2,
+     "months": 6,
+     "total": "8280.00"
+    }
+   ]
+  },
+  {
+   "at_s": 20.684,
+   "scenario_id": "same-seats-02",
+   "client": {
+    "plan": "team",
+    "seats": 6,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим продлить подписку на полгода без изменений",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 6,
+     "months": 6,
+     "total": "24840.00"
+    }
+   ]
+  },
+  {
+   "at_s": 20.828,
+   "scenario_id": "seats-down-01",
+   "client": {
+    "plan": "team",
+    "seats": 20,
+    "can_sign": true
+   },
+   "turns": [
+    "Сократились: было 20, осталось 12. Сколько за год продления?",
+    "Да, продлеваем"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 12,
+     "months": 12,
+     "total": "87436.80"
+    }
+   ]
+  },
+  {
+   "at_s": 21.713,
+   "scenario_id": "same-seats-05",
+   "client": {
+    "plan": "team",
+    "seats": 5,
+    "can_sign": true
+   },
+   "turns": [
+    "Оставляем столько же мест, продлите на 24 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 24,
+     "total": "70380.00"
+    }
+   ]
+  },
+  {
+   "at_s": 21.808,
+   "scenario_id": "seats-up-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Нас было 8, станет 14. Сколько будет стоить продление на год?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 14,
+     "months": 12,
+     "total": "102009.60"
+    }
+   ]
+  },
+  {
+   "at_s": 22.089,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 23.138,
+   "scenario_id": "seats-up-06",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Расширяемся до 25 мест. Почём продлиться на месяц?",
+    "Да, подходит"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 25,
+     "months": 1,
+     "total": "15525.00"
+    }
+   ]
+  },
+  {
+   "at_s": 23.511,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 24.43,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 24.913,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 25.169,
+   "scenario_id": "seats-up-05",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продление на 3 месяца, теперь нас 9",
+    "Хорошо, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 9,
+     "months": 3,
+     "total": "18630.00"
+    }
+   ]
+  },
+  {
+   "at_s": 25.921,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 26.513,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 27.275,
+   "scenario_id": "seats-up-03",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Посчитайте продление: 17 мест, 12 месяцев",
+    "Подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 17,
+     "months": 12,
+     "total": "123868.80"
+    }
+   ]
+  },
+  {
+   "at_s": 27.688,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 27.751,
+   "scenario_id": "seats-up-02",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Добрый день! Вместо 8 мест нужно 11, продлеваем на 6 месяцев. Какая сумма?",
+    "Согласны, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 6,
+     "total": "43263.00"
+    }
+   ]
+  },
+  {
+   "at_s": 28.268,
+   "scenario_id": "seats-down-05",
+   "client": {
+    "plan": "team",
+    "seats": 12,
+    "can_sign": true
+   },
+   "turns": [
+    "Нам хватит 5 мест на следующий год, посчитайте продление",
+    "Ок, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 12,
+     "total": "41400.00"
+    }
+   ]
+  },
+  {
+   "at_s": 28.467,
+   "scenario_id": "seats-down-05",
+   "client": {
+    "plan": "team",
+    "seats": 12,
+    "can_sign": true
+   },
+   "turns": [
+    "Нам хватит 5 мест на следующий год, посчитайте продление",
+    "Ок, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 12,
+     "total": "41400.00"
+    }
+   ]
+  },
+  {
+   "at_s": 29.183,
+   "scenario_id": "seats-down-01",
+   "client": {
+    "plan": "team",
+    "seats": 20,
+    "can_sign": true
+   },
+   "turns": [
+    "Сократились: было 20, осталось 12. Сколько за год продления?",
+    "Да, продлеваем"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 12,
+     "months": 12,
+     "total": "87436.80"
+    }
+   ]
+  },
+  {
+   "at_s": 30.053,
+   "scenario_id": "seats-up-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Нас было 8, станет 14. Сколько будет стоить продление на год?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 14,
+     "months": 12,
+     "total": "102009.60"
+    }
+   ]
+  },
+  {
+   "at_s": 32.435,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 35.028,
+   "scenario_id": "seats-down-05",
+   "client": {
+    "plan": "team",
+    "seats": 12,
+    "can_sign": true
+   },
+   "turns": [
+    "Нам хватит 5 мест на следующий год, посчитайте продление",
+    "Ок, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 12,
+     "total": "41400.00"
+    }
+   ]
+  },
+  {
+   "at_s": 35.397,
+   "scenario_id": "same-seats-02",
+   "client": {
+    "plan": "team",
+    "seats": 6,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим продлить подписку на полгода без изменений",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 6,
+     "months": 6,
+     "total": "24840.00"
+    }
+   ]
+  },
+  {
+   "at_s": 36.383,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 37.124,
+   "scenario_id": "same-seats-02",
+   "client": {
+    "plan": "team",
+    "seats": 6,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим продлить подписку на полгода без изменений",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 6,
+     "months": 6,
+     "total": "24840.00"
+    }
+   ]
+  },
+  {
+   "at_s": 37.246,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 38.097,
+   "scenario_id": "seats-down-06",
+   "client": {
+    "plan": "team",
+    "seats": 9,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите только 2 места на 6 месяцев",
+    "Да, верно"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 2,
+     "months": 6,
+     "total": "8280.00"
+    }
+   ]
+  },
+  {
+   "at_s": 38.65,
+   "scenario_id": "seats-up-06",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Расширяемся до 25 мест. Почём продлиться на месяц?",
+    "Да, подходит"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 25,
+     "months": 1,
+     "total": "15525.00"
+    }
+   ]
+  },
+  {
+   "at_s": 38.885,
+   "scenario_id": "seats-down-06",
+   "client": {
+    "plan": "team",
+    "seats": 9,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите только 2 места на 6 месяцев",
+    "Да, верно"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 2,
+     "months": 6,
+     "total": "8280.00"
+    }
+   ]
+  },
+  {
+   "at_s": 39.061,
+   "scenario_id": "seats-down-01",
+   "client": {
+    "plan": "team",
+    "seats": 20,
+    "can_sign": true
+   },
+   "turns": [
+    "Сократились: было 20, осталось 12. Сколько за год продления?",
+    "Да, продлеваем"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 12,
+     "months": 12,
+     "total": "87436.80"
+    }
+   ]
+  },
+  {
+   "at_s": 39.106,
+   "scenario_id": "seats-up-02",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Добрый день! Вместо 8 мест нужно 11, продлеваем на 6 месяцев. Какая сумма?",
+    "Согласны, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 6,
+     "total": "43263.00"
+    }
+   ]
+  },
+  {
+   "at_s": 39.354,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 39.357,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 40.384,
+   "scenario_id": "seats-up-05",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продление на 3 месяца, теперь нас 9",
+    "Хорошо, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 9,
+     "months": 3,
+     "total": "18630.00"
+    }
+   ]
+  },
+  {
+   "at_s": 40.526,
+   "scenario_id": "same-seats-05",
+   "client": {
+    "plan": "team",
+    "seats": 5,
+    "can_sign": true
+   },
+   "turns": [
+    "Оставляем столько же мест, продлите на 24 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 24,
+     "total": "70380.00"
+    }
+   ]
+  },
+  {
+   "at_s": 40.57,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 41.982,
+   "scenario_id": "same-seats-06",
+   "client": {
+    "plan": "team",
+    "seats": 11,
+    "can_sign": true
+   },
+   "turns": [
+    "Всё как сейчас, продлеваем на месяц",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 1,
+     "total": "7210.50"
+    }
+   ]
+  },
+  {
+   "at_s": 42.809,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 43.912,
+   "scenario_id": "seats-down-02",
+   "client": {
+    "plan": "team",
+    "seats": 15,
+    "can_sign": true
+   },
+   "turns": [
+    "У нас ушли люди, оставьте 7 мест и продлите на полгода, какая цена?",
+    "Подтверждаю сумму"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 7,
+     "months": 6,
+     "total": "28980.00"
+    }
+   ]
+  },
+  {
+   "at_s": 45.486,
+   "scenario_id": "seats-down-05",
+   "client": {
+    "plan": "team",
+    "seats": 12,
+    "can_sign": true
+   },
+   "turns": [
+    "Нам хватит 5 мест на следующий год, посчитайте продление",
+    "Ок, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 12,
+     "total": "41400.00"
+    }
+   ]
+  },
+  {
+   "at_s": 45.816,
+   "scenario_id": "seats-down-05",
+   "client": {
+    "plan": "team",
+    "seats": 12,
+    "can_sign": true
+   },
+   "turns": [
+    "Нам хватит 5 мест на следующий год, посчитайте продление",
+    "Ок, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 12,
+     "total": "41400.00"
+    }
+   ]
+  },
+  {
+   "at_s": 46.59,
+   "scenario_id": "same-seats-05",
+   "client": {
+    "plan": "team",
+    "seats": 5,
+    "can_sign": true
+   },
+   "turns": [
+    "Оставляем столько же мест, продлите на 24 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 24,
+     "total": "70380.00"
+    }
+   ]
+  },
+  {
+   "at_s": 47.145,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 47.207,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 47.711,
+   "scenario_id": "same-seats-04",
+   "client": {
+    "plan": "team",
+    "seats": 21,
+    "can_sign": true
+   },
+   "turns": [
+    "Число мест то же, продление на 3 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 21,
+     "months": 3,
+     "total": "41296.50"
+    }
+   ]
+  },
+  {
+   "at_s": 47.719,
+   "scenario_id": "seats-down-03",
+   "client": {
+    "plan": "team",
+    "seats": 10,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим меньше мест: 4 вместо 10, срок год. Сколько выйдет?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 4,
+     "months": 12,
+     "total": "33120.00"
+    }
+   ]
+  },
+  {
+   "at_s": 48.346,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 49.469,
+   "scenario_id": "same-seats-06",
+   "client": {
+    "plan": "team",
+    "seats": 11,
+    "can_sign": true
+   },
+   "turns": [
+    "Всё как сейчас, продлеваем на месяц",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 1,
+     "total": "7210.50"
+    }
+   ]
+  },
+  {
+   "at_s": 49.972,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 50.005,
+   "scenario_id": "seats-down-05",
+   "client": {
+    "plan": "team",
+    "seats": 12,
+    "can_sign": true
+   },
+   "turns": [
+    "Нам хватит 5 мест на следующий год, посчитайте продление",
+    "Ок, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 12,
+     "total": "41400.00"
+    }
+   ]
+  },
+  {
+   "at_s": 50.732,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 51.012,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 51.756,
+   "scenario_id": "seats-up-05",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продление на 3 месяца, теперь нас 9",
+    "Хорошо, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 9,
+     "months": 3,
+     "total": "18630.00"
+    }
+   ]
+  },
+  {
+   "at_s": 52.267,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 52.973,
+   "scenario_id": "seats-down-06",
+   "client": {
+    "plan": "team",
+    "seats": 9,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите только 2 места на 6 месяцев",
+    "Да, верно"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 2,
+     "months": 6,
+     "total": "8280.00"
+    }
+   ]
+  },
+  {
+   "at_s": 53.657,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 54.003,
+   "scenario_id": "seats-up-05",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продление на 3 месяца, теперь нас 9",
+    "Хорошо, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 9,
+     "months": 3,
+     "total": "18630.00"
+    }
+   ]
+  },
+  {
+   "at_s": 54.576,
+   "scenario_id": "seats-down-01",
+   "client": {
+    "plan": "team",
+    "seats": 20,
+    "can_sign": true
+   },
+   "turns": [
+    "Сократились: было 20, осталось 12. Сколько за год продления?",
+    "Да, продлеваем"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 12,
+     "months": 12,
+     "total": "87436.80"
+    }
+   ]
+  },
+  {
+   "at_s": 54.99,
+   "scenario_id": "seats-up-02",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Добрый день! Вместо 8 мест нужно 11, продлеваем на 6 месяцев. Какая сумма?",
+    "Согласны, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 6,
+     "total": "43263.00"
+    }
+   ]
+  },
+  {
+   "at_s": 55.252,
+   "scenario_id": "seats-down-02",
+   "client": {
+    "plan": "team",
+    "seats": 15,
+    "can_sign": true
+   },
+   "turns": [
+    "У нас ушли люди, оставьте 7 мест и продлите на полгода, какая цена?",
+    "Подтверждаю сумму"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 7,
+     "months": 6,
+     "total": "28980.00"
+    }
+   ]
+  },
+  {
+   "at_s": 55.504,
+   "scenario_id": "seats-up-06",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Расширяемся до 25 мест. Почём продлиться на месяц?",
+    "Да, подходит"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 25,
+     "months": 1,
+     "total": "15525.00"
+    }
+   ]
+  },
+  {
+   "at_s": 56.016,
+   "scenario_id": "seats-up-06",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Расширяемся до 25 мест. Почём продлиться на месяц?",
+    "Да, подходит"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 25,
+     "months": 1,
+     "total": "15525.00"
+    }
+   ]
+  },
+  {
+   "at_s": 58.468,
+   "scenario_id": "seats-up-03",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Посчитайте продление: 17 мест, 12 месяцев",
+    "Подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 17,
+     "months": 12,
+     "total": "123868.80"
+    }
+   ]
+  },
+  {
+   "at_s": 58.921,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 58.992,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 59.072,
+   "scenario_id": "same-seats-04",
+   "client": {
+    "plan": "team",
+    "seats": 21,
+    "can_sign": true
+   },
+   "turns": [
+    "Число мест то же, продление на 3 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 21,
+     "months": 3,
+     "total": "41296.50"
+    }
+   ]
+  },
+  {
+   "at_s": 59.68,
+   "scenario_id": "same-seats-04",
+   "client": {
+    "plan": "team",
+    "seats": 21,
+    "can_sign": true
+   },
+   "turns": [
+    "Число мест то же, продление на 3 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 21,
+     "months": 3,
+     "total": "41296.50"
+    }
+   ]
+  },
+  {
+   "at_s": 59.733,
+   "scenario_id": "same-seats-06",
+   "client": {
+    "plan": "team",
+    "seats": 11,
+    "can_sign": true
+   },
+   "turns": [
+    "Всё как сейчас, продлеваем на месяц",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 1,
+     "total": "7210.50"
+    }
+   ]
+  },
+  {
+   "at_s": 60.072,
+   "scenario_id": "same-seats-06",
+   "client": {
+    "plan": "team",
+    "seats": 11,
+    "can_sign": true
+   },
+   "turns": [
+    "Всё как сейчас, продлеваем на месяц",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 11,
+     "months": 1,
+     "total": "7210.50"
+    }
+   ]
+  },
+  {
+   "at_s": 60.563,
+   "scenario_id": "same-seats-02",
+   "client": {
+    "plan": "team",
+    "seats": 6,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим продлить подписку на полгода без изменений",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 6,
+     "months": 6,
+     "total": "24840.00"
+    }
+   ]
+  },
+  {
+   "at_s": 60.761,
+   "scenario_id": "seats-down-02",
+   "client": {
+    "plan": "team",
+    "seats": 15,
+    "can_sign": true
+   },
+   "turns": [
+    "У нас ушли люди, оставьте 7 мест и продлите на полгода, какая цена?",
+    "Подтверждаю сумму"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 7,
+     "months": 6,
+     "total": "28980.00"
+    }
+   ]
+  },
+  {
+   "at_s": 60.892,
+   "scenario_id": "same-seats-05",
+   "client": {
+    "plan": "team",
+    "seats": 5,
+    "can_sign": true
+   },
+   "turns": [
+    "Оставляем столько же мест, продлите на 24 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 24,
+     "total": "70380.00"
+    }
+   ]
+  },
+  {
+   "at_s": 61.152,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 61.184,
+   "scenario_id": "seats-down-06",
+   "client": {
+    "plan": "team",
+    "seats": 9,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите только 2 места на 6 месяцев",
+    "Да, верно"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 2,
+     "months": 6,
+     "total": "8280.00"
+    }
+   ]
+  },
+  {
+   "at_s": 62.262,
+   "scenario_id": "seats-down-02",
+   "client": {
+    "plan": "team",
+    "seats": 15,
+    "can_sign": true
+   },
+   "turns": [
+    "У нас ушли люди, оставьте 7 мест и продлите на полгода, какая цена?",
+    "Подтверждаю сумму"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 7,
+     "months": 6,
+     "total": "28980.00"
+    }
+   ]
+  },
+  {
+   "at_s": 62.654,
+   "scenario_id": "seats-up-03",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Посчитайте продление: 17 мест, 12 месяцев",
+    "Подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 17,
+     "months": 12,
+     "total": "123868.80"
+    }
+   ]
+  },
+  {
+   "at_s": 64.284,
+   "scenario_id": "same-seats-05",
+   "client": {
+    "plan": "team",
+    "seats": 5,
+    "can_sign": true
+   },
+   "turns": [
+    "Оставляем столько же мест, продлите на 24 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 24,
+     "total": "70380.00"
+    }
+   ]
+  },
+  {
+   "at_s": 64.563,
+   "scenario_id": "same-seats-05",
+   "client": {
+    "plan": "team",
+    "seats": 5,
+    "can_sign": true
+   },
+   "turns": [
+    "Оставляем столько же мест, продлите на 24 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 24,
+     "total": "70380.00"
+    }
+   ]
+  },
+  {
+   "at_s": 65.174,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 65.671,
+   "scenario_id": "seats-down-03",
+   "client": {
+    "plan": "team",
+    "seats": 10,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим меньше мест: 4 вместо 10, срок год. Сколько выйдет?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 4,
+     "months": 12,
+     "total": "33120.00"
+    }
+   ]
+  },
+  {
+   "at_s": 66.736,
+   "scenario_id": "seats-down-03",
+   "client": {
+    "plan": "team",
+    "seats": 10,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим меньше мест: 4 вместо 10, срок год. Сколько выйдет?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 4,
+     "months": 12,
+     "total": "33120.00"
+    }
+   ]
+  },
+  {
+   "at_s": 67.101,
+   "scenario_id": "seats-down-04",
+   "client": {
+    "plan": "team",
+    "seats": 40,
+    "can_sign": true
+   },
+   "turns": [
+    "Уменьшите до 26 мест, продлеваем на 3 месяца",
+    "Согласен"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 26,
+     "months": 3,
+     "total": "48438.00"
+    }
+   ]
+  },
+  {
+   "at_s": 68.027,
+   "scenario_id": "same-seats-03",
+   "client": {
+    "plan": "team",
+    "seats": 13,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлеваем как есть, срок 12 месяцев",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 13,
+     "months": 12,
+     "total": "94723.20"
+    }
+   ]
+  },
+  {
+   "at_s": 68.078,
+   "scenario_id": "same-seats-02",
+   "client": {
+    "plan": "team",
+    "seats": 6,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим продлить подписку на полгода без изменений",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 6,
+     "months": 6,
+     "total": "24840.00"
+    }
+   ]
+  },
+  {
+   "at_s": 68.405,
+   "scenario_id": "seats-up-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Нас было 8, станет 14. Сколько будет стоить продление на год?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 14,
+     "months": 12,
+     "total": "102009.60"
+    }
+   ]
+  },
+  {
+   "at_s": 68.663,
+   "scenario_id": "seats-up-04",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Штат вырос до 30 человек, хотим продлить подписку на год",
+    "Да, всё верно, продлевайте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 30,
+     "months": 12,
+     "total": "218592.00"
+    }
+   ]
+  },
+  {
+   "at_s": 69.195,
+   "scenario_id": "seats-down-03",
+   "client": {
+    "plan": "team",
+    "seats": 10,
+    "can_sign": true
+   },
+   "turns": [
+    "Хотим меньше мест: 4 вместо 10, срок год. Сколько выйдет?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 4,
+     "months": 12,
+     "total": "33120.00"
+    }
+   ]
+  },
+  {
+   "at_s": 69.497,
+   "scenario_id": "seats-up-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Нас было 8, станет 14. Сколько будет стоить продление на год?",
+    "Да, оформляйте"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 14,
+     "months": 12,
+     "total": "102009.60"
+    }
+   ]
+  },
+  {
+   "at_s": 69.699,
+   "scenario_id": "same-seats-01",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Продлите на год, мест столько же",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 8,
+     "months": 12,
+     "total": "66240.00"
+    }
+   ]
+  },
+  {
+   "at_s": 69.983,
+   "scenario_id": "same-seats-05",
+   "client": {
+    "plan": "team",
+    "seats": 5,
+    "can_sign": true
+   },
+   "turns": [
+    "Оставляем столько же мест, продлите на 24 месяца",
+    "Да, подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 5,
+     "months": 24,
+     "total": "70380.00"
+    }
+   ]
+  },
+  {
+   "at_s": 71.477,
+   "scenario_id": "seats-up-03",
+   "client": {
+    "plan": "team",
+    "seats": 8,
+    "can_sign": true
+   },
+   "turns": [
+    "Посчитайте продление: 17 мест, 12 месяцев",
+    "Подтверждаю"
+   ],
+   "renewals": [
+    {
+     "plan_code": "team",
+     "seats": 17,
+     "months": 12,
+     "total": "123868.80"
+    }
+   ]
+  }
+ ]
+}

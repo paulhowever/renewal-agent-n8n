@@ -1,0 +1,234 @@
+{
+ "scenario_id": "meeting-zone-asked-03",
+ "model": {
+  "ok": true,
+  "mode": "local",
+  "model": "renewal-qwen:3b-16k",
+  "digest": "78aaea55e7a9a5162f6514b69b4506593df92e190dde2d00157c398991ba7477",
+  "quantization": "Q4_K_M"
+ },
+ "turns": [
+  {
+   "run": 1,
+   "turn": 1,
+   "text": "Можно показ системы 14 января в 17:00?",
+   "answer": "На 14 января в 17:00 свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите, я проверю свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 6536,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    1345,
+    4847
+   ],
+   "tools_called": [
+    "free_slots"
+   ]
+  },
+  {
+   "run": 1,
+   "turn": 2,
+   "text": "Омск",
+   "answer": "В Омске свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите, я проверю свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 5535,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4904,
+    8411
+   ],
+   "tools_called": [
+    "free_slots",
+    "free_slots"
+   ]
+  },
+  {
+   "run": 1,
+   "turn": 3,
+   "text": "Да, подтверждаю",
+   "answer": "Запись встречи не найдена. Возможно, вам придется выбрать другое время. Хотите, я проверю свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 6010,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4940,
+    5043
+   ],
+   "tools_called": [
+    "free_slots",
+    "find_booking"
+   ]
+  },
+  {
+   "run": 2,
+   "turn": 1,
+   "text": "Можно показ системы 14 января в 17:00?",
+   "answer": "На 14 января в 17:00 свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите узнать свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 4779,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    1345,
+    4847
+   ],
+   "tools_called": [
+    "free_slots"
+   ]
+  },
+  {
+   "run": 2,
+   "turn": 2,
+   "text": "Омск",
+   "answer": "На 14 января в 17:00 в Омске свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите узнать свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 5768,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4901,
+    8408
+   ],
+   "tools_called": [
+    "free_slots",
+    "free_slots"
+   ]
+  },
+  {
+   "run": 2,
+   "turn": 3,
+   "text": "Да, подтверждаю",
+   "answer": "Стоимость продления на 12 месяцев будет 66 240 рублей. Подтвердите сумму и укажите согласие. Если уже согласовано, я могу записать продление в CRM.",
+   "route": "renewal",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 5556,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4946,
+    5075
+   ],
+   "tools_called": [
+    "free_slots",
+    "calculate_price"
+   ]
+  },
+  {
+   "run": 3,
+   "turn": 1,
+   "text": "Можно показ системы 14 января в 17:00?",
+   "answer": "На 14 января в 17:00 свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите узнать свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 4790,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    1345,
+    4847
+   ],
+   "tools_called": [
+    "free_slots"
+   ]
+  },
+  {
+   "run": 3,
+   "turn": 2,
+   "text": "Омск",
+   "answer": "На 14 января в 17:00 в Омске свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите узнать свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 5858,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4901,
+    8408
+   ],
+   "tools_called": [
+    "free_slots",
+    "free_slots"
+   ]
+  },
+  {
+   "run": 3,
+   "turn": 3,
+   "text": "Да, подтверждаю",
+   "answer": "Стоимость продления на 12 месяцев будет 66240.00 руб. Подтвердите сумму и я оформлю продление, если вы согласны.\n\nСумма: 66240.00 руб.\n\nПодтвердите сумму и я оформлю продление: {object <nil> <nil> [total] {\"total\":{\"type\":\"string\",\"description\":\"итоговая сумма из calculate_price, например 1000.00\"}}}",
+   "route": "renewal",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 3147,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4946,
+    5075
+   ],
+   "tools_called": [
+    "free_slots",
+    "calculate_price"
+   ]
+  }
+ ]
+}

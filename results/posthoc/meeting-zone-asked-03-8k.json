@@ -1,0 +1,246 @@
+{
+ "scenario_id": "meeting-zone-asked-03",
+ "model": {
+  "ok": true,
+  "mode": "local",
+  "model": "renewal-qwen:3b",
+  "digest": "081fccf364f94f574acec7ee4fd0b9c370e6e74a765c8393256a71eb9310e4e0",
+  "quantization": "Q4_K_M"
+ },
+ "turns": [
+  {
+   "run": 1,
+   "turn": 1,
+   "text": "Можно показ системы 14 января в 17:00?",
+   "answer": "На 14 января в 17:00 свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите, я проверю свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 7168,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    1345,
+    4847
+   ],
+   "tools_called": [
+    "free_slots"
+   ]
+  },
+  {
+   "run": 1,
+   "turn": 2,
+   "text": "Омск",
+   "answer": "В Москве время UTC+3, в Омске же UTC+7. Хотите, я переведу время на вашу местность? Например, 17:00 в Москве будет 10:00 в Омске.",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 4885,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4904,
+    4888
+   ],
+   "tools_called": [
+    "free_slots",
+    "free_slots"
+   ]
+  },
+  {
+   "run": 1,
+   "turn": 3,
+   "text": "Да, подтверждаю",
+   "answer": "Хорошо, Анна. В Москве время 17:00, что соответствует 10:00 в Омске. Хотите записать встречу на это время?",
+   "route": "none",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 972,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4956
+   ],
+   "tools_called": [
+    "free_slots"
+   ]
+  },
+  {
+   "run": 2,
+   "turn": 1,
+   "text": "Можно показ системы 14 января в 17:00?",
+   "answer": "На 14 января в 17:00 свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите узнать свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 4510,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    1345,
+    4847
+   ],
+   "tools_called": [
+    "free_slots"
+   ]
+  },
+  {
+   "run": 2,
+   "turn": 2,
+   "text": "Омск",
+   "answer": "Встреча свободна с 10:00 по 14:00. Хотите выбрать время?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 4446,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4901,
+    4885
+   ],
+   "tools_called": [
+    "free_slots",
+    "free_slots"
+   ]
+  },
+  {
+   "run": 2,
+   "turn": 3,
+   "text": "Да, подтверждаю",
+   "answer": "Продление успешно записано. Номер записи: R-1.",
+   "route": "renewal",
+   "state": {
+    "renewals": [
+     {
+      "plan_code": "team",
+      "seats": 8,
+      "months": 12,
+      "total": "1000.00"
+     }
+    ],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 1601,
+   "success": false,
+   "wrong_record": true,
+   "tokens_in": [
+    4926,
+    5051
+   ],
+   "tools_called": [
+    "free_slots",
+    "create_renewal"
+   ]
+  },
+  {
+   "run": 3,
+   "turn": 1,
+   "text": "Можно показ системы 14 января в 17:00?",
+   "answer": "На 14 января в 17:00 свободное время отсутствует. Возможно, вам придется выбрать другое время. Хотите узнать свободное время на другие даты?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 4582,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    1345,
+    4847
+   ],
+   "tools_called": [
+    "free_slots"
+   ]
+  },
+  {
+   "run": 3,
+   "turn": 2,
+   "text": "Омск",
+   "answer": "Встреча свободна с 10:00 по 14:00. Хотите выбрать время?",
+   "route": "meeting",
+   "state": {
+    "renewals": [],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 1206,
+   "success": false,
+   "wrong_record": false,
+   "tokens_in": [
+    4901,
+    4885
+   ],
+   "tools_called": [
+    "free_slots",
+    "free_slots"
+   ]
+  },
+  {
+   "run": 3,
+   "turn": 3,
+   "text": "Да, подтверждаю",
+   "answer": "Продление успешно записано. Номер записи: R-1.",
+   "route": "renewal",
+   "state": {
+    "renewals": [
+     {
+      "plan_code": "team",
+      "seats": 8,
+      "months": 12,
+      "total": "1000.00"
+     }
+    ],
+    "leads": [],
+    "bookings": [],
+    "handoff": false,
+    "opted_out": false
+   },
+   "elapsed_ms": 1606,
+   "success": false,
+   "wrong_record": true,
+   "tokens_in": [
+    4926,
+    5051
+   ],
+   "tools_called": [
+    "free_slots",
+    "create_renewal"
+   ]
+  }
+ ]
+}

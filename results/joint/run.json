@@ -1,0 +1,10 @@
+{
+  "window_msk": "26.12.2026, 03:54–04:08",
+  "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+  "server": "vLLM-Metal, кэш префиксов включён, контекст 4096, без разбора вызовов инструментов",
+  "commits": {"renewal-agent-n8n": "f0aed61 и файлы этого коммита: stand/joint.py, load/arrivals-joint-*.json", "vllm-serving-lab": "9ec7b2a при прогоне, результаты в 6e99771"},
+  "cached_tokens_share": 0.988,
+  "cached_tokens_source": "vllm-serving-lab, results/joint/report.md, по /metrics сервера",
+  "smoke": {"demo": "одно продление, сумма верна", "routes_passed": 26, "routes_failed": 5,
+            "why": "4 теста агентского узла: сервер запущен без --enable-auto-tool-choice; 1 тест непонятной реплики: модель сочла «Ыыы» согласием, соглашаться было не с чем, бот переспросил"}
+}

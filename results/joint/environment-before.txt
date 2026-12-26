@@ -1,0 +1,16 @@
+started: 2026-12-26T00:57:02Z
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=23330915)	100%; charged; 0:00 remaining present: true
+
+renewal-agent-n8n-1	n8nio/n8n:2.49.9	Up 2 minutes (healthy)
+renewal-agent-crm-1	renewal-agent-crm	Up 2 minutes
+renewal-agent-calendar-1	renewal-agent-calendar	Up 2 minutes
+renewal-agent-gateway-1	renewal-agent-gateway	Up 2 minutes
+renewal-agent-postgres-1	postgres:16.15-alpine3.23	Up 2 minutes (healthy)
+hh-lake-worker2	kindest/node:v1.37.0	Up 5 hours
+hh-lake-worker	kindest/node:v1.37.0	Up 5 hours
+hh-lake-control-plane	kindest/node:v1.37.0	Up 5 hours
+
+{"object":"list","data":[{"id":"mlx-community/Qwen2.5-3B-Instruct-4bit","object":"model","created":1798246520,"owned_by":"vllm","root":"mlx-community/Qwen2.5-3B-Instruct-4bit","parent":null,"max_model_len":4096,"permission":[{"id":"modelperm-b6c807e68fd3dae4","object":"model_permission","created":1798246520,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
+NAME    ID    SIZE    PROCESSOR    CONTEXT    RUNNER    UNTIL 
+{ 2.18 2.13 2.17 }

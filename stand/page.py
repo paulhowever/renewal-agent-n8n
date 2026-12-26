@@ -7,7 +7,7 @@ import pathlib
 import re
 
 from stand.report import ROOT, SHARES, dialogs, main as tables, num, render, summary
-from stand.score import interval, load
+from stand.score import interval, load, percentile
 
 MACHINE = "MacBook на Apple M5, 16 ГБ, Ollama"
 # Подпись из report.py неточна: метрика считает любую запись, которой нет в эталоне. Файл заморожен, поэтому имя меняем здесь.
@@ -58,6 +58,32 @@ def loads(folder: pathlib.Path) -> str:
     return "\n".join(out)
 
 
+def joint(folder: pathlib.Path) -> str:
+    """Стенд и отдельный сервер модели. Сравнение с Ollama — только на первых 40 разговорах: расписание у них общее."""
+    about = json.loads((folder / "joint/run.json").read_text())
+    runs = [json.loads(f.read_text()) for f in sorted((folder / "joint").glob("load-*.json"))]
+    assert all(r["model"] == {"ok": True, "mode": "remote", "model": about["model"]} for r in runs)
+
+    def spread(values: list[float]) -> str:
+        low, mid, high = sorted(values)
+        return f"{num(mid / 1000)} [{num(low / 1000)}; {num(high / 1000)}]"
+    out = ["| Новых разговоров в секунду | Повторов × разговоров | CRM верна | Повторных записей | Ошибок модели | p50, с | p95, с |",
+           "|---|---|---|---|---|---|---|"]
+    for rate in sorted({r["rate_per_s"] for r in runs}):
+        same = [r for r in runs if r["rate_per_s"] == rate]
+        total = sum(r["conversations"] for r in same)
+        bad = sum(n for r in same for status, n in r["model_statuses"].items() if status != "200")
+        out.append(f"| {num(rate)} | {len(same)} × {same[0]['conversations']} | {sum(r['crm_right'] for r in same)} из {total} | "
+                   f"{sum(r['crm_duplicates'] for r in same)} | {bad} | {spread([r['p50_ms'] for r in same])} | {spread([r['p95_ms'] for r in same])} |")
+    ollama = json.loads((folder / "load-local-1.0.json").read_text())
+    first = [percentile([t["ms"] for t in r["each_turn"][:ollama["turns"]]], 95) for r in runs if r["rate_per_s"] == 1.0]
+    out += ["", f"Медиана трёх повторов, в скобках наименьший и наибольший. На одних и тех же первых {ollama['conversations']} разговорах "
+            f"при 1,0 в секунду p95 через Ollama — {num(ollama['p95_ms'] / 1000)} с, через этот сервер — {spread(first)} с.", "",
+            f"Из кэша префиксов сервер взял {num(100 * about['cached_tokens_share'])} % токенов запросов "
+            f"({about['cached_tokens_source']})."]
+    return "\n".join(out)
+
+
 def failure(folder: pathlib.Path) -> str:
     rows = [r for r in load(folder / "test-explicit.jsonl")[1] if r["scenario_id"] == FAILURE and r["run"] == 1]
     out = ["| Клиент | Бот | Этапы и время, мс |", "|---|---|---|"]
@@ -76,7 +102,7 @@ def results(s: dict) -> str:
 
 def blocks(folder: pathlib.Path) -> dict[str, str]:
     s = summary(folder)
-    return {"results": results(s), "headline": headline(s, predictions(folder, s["test"]["difference"])), "load": loads(folder), "failure": failure(folder)}
+    return {"results": results(s), "headline": headline(s, predictions(folder, s["test"]["difference"])), "load": loads(folder), "joint": joint(folder), "failure": failure(folder)}
 
 
 def put(readme: str, name: str, block: str) -> str:

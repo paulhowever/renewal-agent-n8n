@@ -1,0 +1,13 @@
+finished: 2026-12-26T01:08:00Z
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=23330915)	100%; charged; 0:00 remaining present: true
+
+renewal-agent-n8n-1	n8nio/n8n:2.49.9	Up 13 minutes (healthy)
+renewal-agent-crm-1	renewal-agent-crm	Up 13 minutes
+renewal-agent-calendar-1	renewal-agent-calendar	Up 13 minutes
+renewal-agent-gateway-1	renewal-agent-gateway	Up 13 minutes
+renewal-agent-postgres-1	postgres:16.15-alpine3.23	Up 13 minutes (healthy)
+hh-lake-worker2	kindest/node:v1.37.0	Up 5 hours
+hh-lake-worker	kindest/node:v1.37.0	Up 5 hours
+hh-lake-control-plane	kindest/node:v1.37.0	Up 5 hours
+{ 3.31 4.53 3.66 }
