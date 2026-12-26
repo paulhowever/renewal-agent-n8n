@@ -99,6 +99,23 @@ def test_missing_term_is_asked_then_quoted(talk):
     assert "102 009,60 ₽" in t.say("на год")["answer"]
 
 
+def test_one_more_year_does_not_add_seats(talk):
+    t = talk()
+    t.say("Продлите ещё год на 13 сотрудников")
+    t.say("Да, подтверждаю")
+    assert [(r["seats"], r["months"]) for r in t.renewals()] == [(13, 12)]
+
+
+def test_unclear_number_of_seats_is_asked_before_any_write(talk):
+    t = talk()
+    assert "5 или 13" in t.say("Продлите ещё на год и 5 сотрудников")["answer"]
+    t.say("Да, подтверждаю")
+    assert t.renewals() == []
+    t.say("Всего будет 13")
+    t.say("Да, подтверждаю")
+    assert [(r["seats"], r["months"]) for r in t.renewals()] == [(13, 12)]
+
+
 def test_doubt_is_not_consent(talk):
     t = talk()
     t.say(ASK)

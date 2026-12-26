@@ -283,6 +283,35 @@ def test_total_or_addition_is_read_next_to_the_number(text, said, seats):
     assert (got["step"], got["seats"]) == ("quote", seats)
 
 
+# «Ещё» может относиться к сроку, а не к людям. Первая фраза — из отложенного теста, там бот записал 21 место.
+@pytest.mark.parametrize("text,said,months,seats", [
+    ("Не прерывайте нам доступ: берём ещё год, сотрудников 13", 13, 12, 13),
+    ("Продлите ещё год на 13 сотрудников", 13, 12, 13), ("Ещё 2 года, сотрудников 13", 13, 24, 13),
+    ("Продлите ещё на год, нас теперь 13", 13, 12, 13), ("Продлите на год, сотрудников 13", 13, 12, 13),
+    ("Дополнительный год, мест 13", 13, 12, 13), ("Добавьте год, сотрудников 13", 13, 12, 13),
+    ("Ещё 5 сотрудников, продлите на год", 5, 12, 13), ("Продлите ещё год, плюс 5 мест", 5, 12, 13),
+    ("Ещё на год, и ещё 5 мест", 5, 12, 13), ("Добавим на год 5 мест", 5, 12, 13)])
+def test_one_more_year_is_not_more_seats(text, said, months, seats):
+    got = terms(text, seats=said, months=months)
+    assert (got["step"], got["seats"], got["months"]) == ("quote", seats, months)
+
+
+UNCLEAR = ["Продлите ещё на год и 5 сотрудников", "Берём ещё год, 5 мест", "Добавим ещё на год 5 мест", "Ещё год, сотрудников 5 добавьте"]
+
+
+@pytest.mark.parametrize("text", UNCLEAR)
+@pytest.mark.parametrize("state", [{}, {"awaiting": "renewal_consent", "seats": 14, "months": 6}])
+def test_total_or_addition_unclear_is_asked_not_guessed(text, state):
+    got = terms(text, seats=5, months=12, state=state)
+    assert (got["step"], got["missing"], got["state"]["awaiting"]) == ("ask", "seats", "renewal_terms")
+    assert (got["state"]["seats"], got["state"]["months"]) == (None, 12)  # старое предложение подтвердить уже нельзя
+    answer = run("renewal_talk.js", {}, {"Условия продления": got})["answer"]
+    assert "5 или 13" in answer
+    for reply, seats in [("Всего 13", 13), ("5", 5)]:
+        again = terms(reply, "other", got["state"], seats=seats)
+        assert (again["step"], again["seats"], again["months"]) == ("quote", seats, 12)
+
+
 @pytest.mark.parametrize("text,said", [("Уволились 3 человека, продлите подписку на год", 3), ("Нужно на 2 места меньше, на год", 2)])
 def test_a_cut_is_asked_about(text, said):
     got = terms(text, seats=said, months=12)

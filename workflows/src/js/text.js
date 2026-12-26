@@ -61,7 +61,8 @@ const read = (text) => {
 
   // Число мест и срок: ответ модели принимаем, только если клиент это написал. Пропустила модель —
   // берём из текста, но лишь когда вариант один: «30 человек», «на год».
-  const people = tokens.filter((t, i) => t.n > 0 && !t.term && /^(мест|человек|сотрудник|лиценз|пользовател)/.test(tokens[i + 1]?.word ?? ''));
+  const PEOPLE = /^(мест|человек|сотрудник|лиценз|пользовател)/;
+  const people = tokens.filter((t, i) => t.n > 0 && !t.term && PEOPLE.test(tokens[i + 1]?.word ?? ''));
   const oneNumber = people.length === 1 && numbers.filter((t) => !t.term).length === 1 && !has('был', 'вместо', 'сейчас');
   const ground = (slots) => ({
     seats: slots.seats > 0 && seatsSaid(slots.seats) ? slots.seats : oneNumber ? people[0].n : null,
@@ -72,19 +73,34 @@ const read = (text) => {
   const TOTAL = ['станет', 'будет', 'всего', 'теперь', 'нас', 'итого', 'до', 'остав', 'остал', 'остан', 'нужно'];
   const MORE = ['еще', 'плюс', 'добав', 'прибав', 'докуп', 'дополнительн'];
   const LESS = ['минус', 'убер', 'убав', 'уволи', 'ушл', 'ушел', 'сократ'];
+  const word = (k) => tokens[k]?.word ?? '';
+  const starts = (w, stems) => stems.some((s) => (s.length < 4 ? w === s : w.startsWith(s)));
+  // «Ещё год», «ещё на 2 года», «добавьте год»: прибавляют срок, а не людей. «Добавим на год 5 мест» — людей.
+  const TERM = /^(мес(?!т)|квартал|полгод|полугод|пол$|полтор|полутор|год|лет$|двухлет|трехлет)/;
+  const addsTerm = (k) => {
+    if (!starts(word(k), MORE)) return false;
+    const skip = /^(еще|плюс|дополн)/.test(word(k)) ? ['еще', 'плюс', 'на', 'за'] : ['еще', 'плюс'];
+    let j = k + 1;
+    while (skip.includes(word(j))) j++;
+    return Boolean(tokens[j]?.term) || TERM.test(word(j));
+  };
   const seatsKind = (n) => {
     const i = tokens.findIndex((t) => t.n === n && !t.term);
-    const word = (k) => tokens[k]?.word ?? '';
     const after = [word(i + 1), word(i + 2)];
     if (word(i - 1) === 'на' && after.includes('меньше')) return 'less';
     if (word(i - 1) === 'на' && (after.includes('больше') || has('увелич'))) return 'more';
     if (/^(нов|дополнит)/.test(after[0])) return 'more';
-    for (const w of [word(i - 1), word(i - 2), word(i - 3)]) {
+    for (const k of [i - 1, i - 2, i - 3]) {
+      if (addsTerm(k)) continue;
       for (const [kind, stems] of [['less', LESS], ['more', MORE], ['total', TOTAL]]) {
-        if (stems.some((s) => (s.length < 4 ? w === s : w.startsWith(s)))) return kind;
+        if (starts(word(k), stems)) return kind;
       }
     }
-    return 'total';
+    // После «ещё год» число без других примет может быть и итогом, и прибавкой: «ещё на год и 5 сотрудников».
+    // Итог — это «сотрудников 13», «на 13», «для 13», и рядом никто ничего не добавляет. Иначе спросим.
+    if (!tokens.some((t, k) => k < i && addsTerm(k))) return 'total';
+    const total = PEOPLE.test(word(i - 1)) || ['на', 'для'].includes(word(i - 1));
+    return total && !tokens.some((t, k) => k > i && starts(word(k), MORE)) ? 'total' : 'unclear';
   };
 
   // Согласие: в реплике есть прямое «да» и нет ни одного слова, которое может его менять.

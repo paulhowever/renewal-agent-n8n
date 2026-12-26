@@ -16,6 +16,7 @@ const planSaid = (stem) => new RegExp(`(тариф[а-я]*|план[а-я]*|(^|\
 // Модель называет число, а итог это или прибавка, решают слова рядом. Убыль не считаем: «минус 2» от чего? Спросим.
 const { seats: named, months } = ground(slots);
 const kind = named === null ? null : seatsKind(named);
+const unclear = kind === 'unclear';  // итог или прибавка — не угадываем, даже если раньше число мест было известно
 const waiting = state.awaiting === 'renewal_consent';
 let seats = null;
 if (kind === 'total') seats = named;
@@ -25,7 +26,7 @@ else if (!waiting && /столько же|без изменений|как ес�
 const plan = NAMES[slots.plan] && planSaid(NAMES[slots.plan]) ? slots.plan : null;
 
 const next = {
-  seats: seats ?? state.seats ?? null,
+  seats: unclear ? null : seats ?? state.seats ?? null,
   months: months ?? state.months ?? null,
   plan_code: plan ?? state.plan_code ?? client.plan_code,
 };
@@ -40,7 +41,7 @@ const again = (step, extra, to) => {
 
 // «Нет, давайте 12 мест» — встречное предложение, а «20 мест не нужно» — отказ.
 const refused = intent === 'decline' && (!changed || /не (надо|нужн)|передума|отказ/.test(low));
-if (waiting && !changed) {
+if (waiting && !changed && !unclear) {
   if (refused) return out('decline', next);
   // Согласие требует двух ключей: так поняла модель и так прямо сказал клиент.
   const known = { numbers: [state.seats], months: state.months };
@@ -53,5 +54,5 @@ if (waiting && !changed) {
 if (refused) return out('decline', next);
 
 const missing = next.seats === null ? 'seats' : next.months === null ? 'months' : null;
-if (missing) return again('ask', { ...next, missing }, { awaiting: 'renewal_terms', ...next });
+if (missing) return again('ask', { ...next, missing, ...(unclear && { either: [named, client.seats + named] }) }, { awaiting: 'renewal_terms', ...next });
 return out('quote', next);
