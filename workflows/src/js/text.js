@@ -73,21 +73,21 @@ const read = (text) => {
     months: slots.months !== null && months.has(slots.months) ? slots.months : months.size === 1 && named.size === 1 ? [...named][0] : null,
   });
 
-  // Итог, прибавка или убыль.
-  // Прибавка: слово роста в одной части фразы с числом — «добавьте к подписке 5», «5 мест добавьте», «выросли на 5».
-  // Итог: ближе к числу стоит прямая примета («теперь», «до», «оставьте») или вокруг только обычные слова продления.
-  // Вопрос: слово роста стоит отдельно от числа, число относится к незнакомому глаголу («наняли 5 человек»)
-  // или при росте итог вышел бы не больше нынешнего.
+  // Что значит число n, если мест сейчас now. Список слов закрытый, как у согласия: чего правило не знает, о том спросит.
+  //   total — итог: рядом прямая примета («теперь», «до», «оставьте») или только знакомые слова продления;
+  //   more — прибавка: в той же части фразы слово роста («добавьте к подписке 5», «5 мест добавьте», «выросли на 5»);
+  //   ask — убыль, число не о местах («5 филиалов», «до 5 января») и всё неясное. Убыль сами не вычитаем.
   const TOTAL = ['станет', 'стало', 'будет', 'всего', 'теперь', 'нас', 'итого', 'до', 'остав', 'остал', 'остан', 'хватит'];
   const EXTRA = ['еще', 'плюс', 'дополнительн'];
   const ADD = ['добав', 'прибав', 'докуп'];
-  const RISE = ['увелич', 'вырос', 'выраст', 'расшир'];  // прибавка только с «на»: «выросли на 5»
+  const RISE = ['увелич', 'вырос', 'выраст', 'расшир', 'больше'];  // прибавка только с «на»: «выросли на 5»
   const MORE = [...EXTRA, ...ADD];
-  const LESS = ['минус', 'убер', 'убав', 'уволи', 'ушл', 'ушел', 'сократ'];
-  // Число относится к ближайшему глаголу. Глагол узнаём по окончанию; PLAIN — слова продления, при них число — итог.
-  const VERB = /(..л[аои](с[ья])?|[иь]те(сь)?|йте(сь)?|[аяеиуы]ть(ся)?|[сй]ти|[аяу]ем|[чпвдл]им)$/;
-  const PLAIN = /^(продл|пролонг|(по|рас|под)?сч[ие]т|оформ|сдела|(под)?скаж|назов|напиш|ответ|узна|хоте|стои|был|быть)/;
-  const NOT_VERB = ['около', 'начала', 'здравствуйте', 'давайте'];
+  const FEWER = ['меньше', 'уменьш', 'минус', 'убер', 'убир', 'убав', 'уволи', 'ушли', 'ушел', 'сокра', 'отказ', 'откаж', 'лишн'];
+  const LESS = [...FEWER, 'не', 'нет', 'без'];
+  const STEMS = /^(мест|человек|люд|сотрудник|лиценз|пользовател|нов|рабоч|продл|пролонг|подпис|(по|под|рас)?сч[ие]т|расс?ч|оформ|сдела|подготов|выстав|(под)?скаж|узна|хот|хоч|прошу|проси|просьб|мог|мож|нуж|необходим|достаточн|сто[ия]|скольк|скок|обой|выйдет|почем|цен|сумм|тариф|план|команд|компани|бизнес|старт|штат|срок|текущ|нынешн|имеющ|наш|работа|след|количеств|реш|готов|здравств)/;
+  const WORDS = 'а будут бы в вместо во год года давайте день для до добрый же за и как какая лет мес мне мы на надо нам но около по пожалуйста привет примерно пусть ровно с сейчас спасибо так только у уже чел число это я'.split(' ');
+  const TAKE = /^(к$|бер|возьм|взя)/;  // «5 мест к нынешним», «берём 5 мест»: итог или прибавка — неясно
+  const THINGS = /^(подпис|сч[ие]т|цен|сумм|тариф|план|команд|компани|штат|срок)/;  // «5 тарифов» — это не места
   const word = (k) => tokens[k]?.word ?? '';
   const starts = (w, stems) => stems.some((s) => (s.length < 4 ? w === s : w.startsWith(s)));
   // «Ещё год», «ещё на 2 года», «добавьте год»: прибавляют срок, а не людей. «Добавим на год 5 мест» — людей.
@@ -98,33 +98,35 @@ const read = (text) => {
     const j = starts(word(k), EXTRA) && ['на', 'за'].includes(word(k + 1)) ? k + 2 : k + 1;
     return Boolean(tokens[j]?.term) || TERM.test(word(j));
   };
+  const familiar = (k) => STEMS.test(word(k)) || TERM.test(word(k)) || TAKE.test(word(k)) || WORDS.includes(word(k))
+    || starts(word(k), [...TOTAL, ...MORE, ...RISE])
+    || ['продлите', 'продлить', 'продление', 'посчитайте', 'человек'].some((y) => near1(word(k), y));
   const seatsKind = (n, now) => {
     const i = tokens.findIndex((t) => t.n === n && !t.term);
-    const after = [word(i + 1), word(i + 2)];
-    if (word(i - 1) === 'на' && after.includes('меньше')) return 'less';
-    if (/^(нов|дополнит)/.test(after[0])) return 'more';
-    const beside = (k) => tokens[k]?.part === tokens[i].part;
-    if (word(i - 1) === 'на' && tokens.some((t, k) => beside(k) && word(k) === 'больше')) return 'more';
-    const grown = tokens.some((t, k) => starts(word(k), [...ADD, ...RISE]) && !addsTerm(k));
-    const total = grown && n <= now ? 'unclear' : 'total';
-    for (let k = i - 1; k >= 0 && (i - k <= 3 || beside(k)); k--) {
-      if (addsTerm(k)) continue;
-      const near = i - k <= 3;
-      if (near && starts(word(k), LESS)) return 'less';
-      if ((near && starts(word(k), EXTRA)) || (beside(k) && starts(word(k), ADD))) return 'more';
-      if (beside(k) && starts(word(k), RISE)) return word(i - 1) === 'на' ? 'more' : 'unclear';
-      if (near && starts(word(k), TOTAL) && word(k - 1) !== 'у') return total;  // «нас 14», но не «у нас появилось 5»
+    const near = tokens.flatMap((t, k) => (t.word && t.part === tokens[i].part ? [k] : []));  // слова той же части фразы
+    const says = (stems, keys = near) => keys.some((k) => !addsTerm(k) && starts(word(k), stems));
+    const next = near.includes(i + 1) ? word(i + 1) : '';
+    // «5 филиалов», «до 5 января», «теперь 5 мест свободны»: после числа незнакомых слов и убыли быть не должно.
+    if (THINGS.test(next) || near.some((x) => x > i && (!familiar(x) || starts(word(x), LESS)))) return 'ask';
+    if (/^(в|с|из|от|по|вместо|был|было|были)$/.test(word(i - 1)) || (THINGS.test(word(i - 1)) && !PEOPLE.test(next))) return 'ask';
+    // Прямая примета: от числа назад до неё только знакомые слова и ни одного слова об изменении.
+    let k = i - 1;
+    while (i - k < 3 && familiar(k) && !starts(word(k), [...TOTAL, ...MORE, ...RISE])) k--;
+    const direct = !/^нов/.test(next) && (next === 'вместо' || word(i + 2) === 'вместо' || (near.includes(k) && starts(word(k), TOTAL) && word(k - 1) !== 'у'));
+    if (!direct) {
+      if (says(LESS) || !near.every(familiar)) return 'ask';
+      if (says([...ADD, 'дополнительн']) || says(EXTRA, near.filter((x) => x < i)) || /^нов/.test(next)) return 'more';
+      if (says([...RISE, ...EXTRA])) return says(RISE) && word(i - 1) === 'на' ? 'more' : 'ask';
     }
-    if ([i + 1, i + 2].some((k) => beside(k) && !addsTerm(k) && starts(word(k), [...ADD, 'дополнительн']))) return 'more';
-    const plain = (w) => PLAIN.test(w) || ['продлите', 'продлить', 'посчитайте'].some((y) => near1(w, y));
-    const verbs = tokens.flatMap((t, k) => (beside(k) && !NOT_VERB.includes(word(k)) && (plain(word(k)) || VERB.test(word(k))) ? [k] : []));
-    const verb = verbs.findLast((k) => k < i) ?? verbs[0];
-    if (verb !== undefined && !plain(word(verb))) return 'unclear';
-    if (tokens.some((t, k) => beside(k) && word(k) === 'к' && /^(наш|нынешн|текущ|имеющ)/.test(word(k + 1)))) return 'unclear';
-    if (grown && !['нужно', 'надо'].some((w) => [word(i - 1), word(i - 2), word(i - 3)].includes(w))) return 'unclear';
+    if (!direct && near.some((x) => TAKE.test(word(x)))) return 'ask';
+    const all = tokens.map((t, x) => x);
+    const [grown, fewer] = [says([...ADD, ...RISE], all), says(FEWER, all)];
+    if ((grown && n <= now) || (fewer && n >= now)) return 'ask';  // «выросли», а мест не больше
+    if (direct) return 'total';
+    if ((grown || fewer) && !says(['нужно', 'надо'])) return 'ask';
     // «Ещё на год и 5 сотрудников»: итог здесь — только «сотрудников 13», «на 13», «для 13».
-    const stretched = tokens.some((t, k) => k < i && addsTerm(k));
-    return stretched && !PEOPLE.test(word(i - 1)) && !['на', 'для'].includes(word(i - 1)) ? 'unclear' : total;
+    const stretched = all.some((x) => x < i && addsTerm(x));
+    return stretched && !PEOPLE.test(word(i - 1)) && !['на', 'для'].includes(word(i - 1)) ? 'ask' : 'total';
   };
 
   // Согласие: в реплике есть прямое «да» и нет ни одного слова, которое может его менять.

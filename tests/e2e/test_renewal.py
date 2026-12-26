@@ -116,9 +116,20 @@ def test_added_seats_are_added_wherever_the_word_stands(talk, text):
     assert [(r["seats"], r["months"]) for r in t.renewals()] == [(13, 12)]
 
 
+@pytest.mark.parametrize("text", ["Нас стало меньше на 3 человека", "Откажемся от 3 мест", "Нам не нужны 3 места", "Уберите 3 места"])
+def test_decrease_is_never_offered_as_the_total(talk, text):
+    t = talk()
+    assert "всего на новый срок?" in t.say(f"{text}, продлите на год")["answer"]
+    t.say("Да, подтверждаю")
+    assert t.renewals() == []
+    t.say("Всего будет 5")
+    t.say("Да, подтверждаю")
+    assert [r["seats"] for r in t.renewals()] == [5]
+
+
 def test_unclear_number_of_seats_is_asked_before_any_write(talk):
     t = talk()
-    assert "5, 13 или другое число" in t.say("Продлите ещё на год и 5 сотрудников")["answer"]
+    assert "Сколько мест должно быть всего на новый срок?" in t.say("Продлите ещё на год и 5 сотрудников")["answer"]
     t.say("Да, подтверждаю")
     assert t.renewals() == []
     t.say("Всего будет 13")

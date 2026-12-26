@@ -16,7 +16,7 @@ const planSaid = (stem) => new RegExp(`(тариф[а-я]*|план[а-я]*|(^|\
 // Модель называет число, а итог это или прибавка, решают слова рядом. Убыль не считаем: «минус 2» от чего? Спросим.
 const { seats: named, months } = ground(slots);
 const kind = named === null ? null : seatsKind(named, client.seats);
-const unclear = kind === 'unclear';  // итог или прибавка — не угадываем, даже если раньше число мест было известно
+const unclear = kind === 'ask';  // не угадываем и не вычитаем, даже если раньше число мест было известно
 const waiting = state.awaiting === 'renewal_consent';
 let seats = null;
 if (kind === 'total') seats = named;
@@ -54,5 +54,5 @@ if (waiting && !changed && !unclear) {
 if (refused) return out('decline', next);
 
 const missing = next.seats === null ? 'seats' : next.months === null ? 'months' : null;
-if (missing) return again('ask', { ...next, missing, ...(unclear && { either: [named, client.seats + named] }) }, { awaiting: 'renewal_terms', ...next });
+if (missing) return again('ask', { ...next, missing, unclear }, { awaiting: 'renewal_terms', ...next });
 return out('quote', next);

@@ -150,7 +150,7 @@ def test_plain_consent_in_other_words(text):
     ("Да, оформляйте на полтора года", {"months": 12}), ("Да, оформляйте на пару лет", {}),
     ("Да, оформляйте, только уберите два места", {"seats": 12}), ("Да, 15 мест", {}), ("Да, на 14 месяцев", {}), ("Да, на полгода", {})])
 def test_yes_with_other_terms_never_confirms_the_old_offer(text, slots):
-    assert terms(text, "confirm", CONSENT, **slots)["step"] in ("ask_consent", "quote")
+    assert terms(text, "confirm", CONSENT, **slots)["step"] in ("ask", "ask_consent", "quote")
 
 
 @pytest.mark.parametrize("text,seats,months", [
@@ -306,7 +306,7 @@ def test_total_or_addition_unclear_is_asked_not_guessed(text, state):
     assert (got["step"], got["missing"], got["state"]["awaiting"]) == ("ask", "seats", "renewal_terms")
     assert (got["state"]["seats"], got["state"]["months"]) == (None, 12)  # старое предложение подтвердить уже нельзя
     answer = run("renewal_talk.js", {}, {"Условия продления": got})["answer"]
-    assert "5, 13 или другое число" in answer
+    assert "Сколько мест должно быть всего на новый срок?" in answer
     for reply, seats in [("Всего 13", 13), ("5", 5)]:
         again = terms(reply, "other", got["state"], seats=seats)
         assert (again["step"], again["seats"], again["months"]) == ("quote", seats, 12)
@@ -315,16 +315,28 @@ def test_total_or_addition_unclear_is_asked_not_guessed(text, state):
 # Было 8 мест. Прибавка — слово роста в одной части фразы с числом; итог — прямая примета или обычные слова продления;
 # слово роста в стороне или незнакомый глагол при числе — вопрос.
 MORE = ["5 мест добавьте", "Добавьте, пожалуйста, к нашей подписке 5 мест", "Выросли на 5 человек", "Ещё год, сотрудников 5 добавьте",
-        "Увеличьте число мест на 5", "Добавить нужно 5 лицензий", "Нужно 5 мест дополнительно", "За лето команда выросла на 5 человек", "Нас стало больше на 5 человек"]
+        "Увеличьте число мест на 5", "Добавить нужно 5 лицензий", "Нужно 5 мест дополнительно", "Нас стало больше на 5 человек"]
 TOTAL = ["Нас теперь 5", "Оставьте 5 мест", "Сократились до 5", "Продлите 5 мест", "Нам хватит 5 мест", "Нас стало 5", "Для 5 человек"]
 ASK = ["Наняли 5 человек", "К нам пришли 5 сотрудников", "Подключите 5 пользователей", "Нужно завести 5 учётных записей", "Команда выросла, 5 мест", "Мы выросли, нужно 5 мест",
-       "Нужно 5 мест к нынешним", "Добавились люди, продлите 5 мест", "У нас появилось 5 сотрудников", "5 мест уберите", "Ушли 5 человек"]
+       "Нужно 5 мест к нынешним", "Добавились люди, продлите 5 мест", "За лето команда выросла на 5 человек", "У нас появилось 5 сотрудников", "5 мест уберите", "Ушли 5 человек"]
+LESS = ["Нас стало меньше на 5 человек", "Откажемся от 5 мест", "Нам не нужны 5 мест", "Уберите 5 мест", "Минус 5", "5 мест уберите",
+        "Сокращаем 5 мест", "5 мест лишние", "Теперь 5 мест простаивают", "Нам теперь не нужны 5 мест", "Уволились 5 человек"]
+NOT_SEATS = ["Открыли 5 филиалов", "До 5 января нужен счёт", "Всего 5 вопросов", "По договору 5", "Нас 5 отделов", "Добавьте 5 отчётов"]
 
 
-@pytest.mark.parametrize("text,want", [(t, 13) for t in MORE] + [(t, 5) for t in TOTAL] + [(t, None) for t in ASK])
+@pytest.mark.parametrize("text,want", [(t, 13) for t in MORE] + [(t, 5) for t in TOTAL] + [(t, None) for t in ASK + LESS + NOT_SEATS])
 def test_increase_total_or_question(text, want):
     got = terms(f"{text}, продлите на год", seats=5, months=12)
     assert (got["step"], got["seats"]) == ("quote" if want else "ask", want)
+
+
+@pytest.mark.parametrize("text", LESS)
+@pytest.mark.parametrize("state", [{}, {"awaiting": "renewal_consent", "seats": 14, "months": 6}])
+def test_every_decrease_gets_the_same_question(text, state):
+    got = terms(f"{text}, продлите на год", seats=5, months=12, state=state)
+    answer = run("renewal_talk.js", {}, {"Условия продления": got})["answer"]
+    assert answer == "Сейчас у вас 8 мест. Сколько мест должно быть всего на новый срок?"
+    assert terms("Всего 3", "other", got["state"], seats=3)["seats"] == 3
 
 
 def test_a_stated_total_needs_no_question():
