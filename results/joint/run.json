@@ -1,10 +1,29 @@
 {
   "window_msk": "26.12.2026, 03:54–04:08",
   "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
-  "server": "vLLM-Metal, кэш префиксов включён, контекст 4096, без разбора вызовов инструментов",
-  "commits": {"renewal-agent-n8n": "f0aed61 и файлы этого коммита: stand/joint.py, load/arrivals-joint-*.json", "vllm-serving-lab": "9ec7b2a при прогоне, результаты в 6e99771"},
-  "cached_tokens_share": 0.988,
-  "cached_tokens_source": "vllm-serving-lab, results/joint/report.md, по /metrics сервера",
-  "smoke": {"demo": "одно продление, сумма верна", "routes_passed": 26, "routes_failed": 5,
-            "why": "4 теста агентского узла: сервер запущен без --enable-auto-tool-choice; 1 тест непонятной реплики: модель сочла «Ыыы» согласием, соглашаться было не с чем, бот переспросил"}
+  "server": "vLLM 0.35.0, vllm-metal 0.35.0, Apple M5, 16 ГБ",
+  "commits": {
+    "renewal-agent-n8n": "f0aed61 и файлы этого коммита: stand/joint.py, load/arrivals-joint-*.json",
+    "vllm-serving-lab": "9ec7b2a при прогоне, результаты в 6e99771"
+  },
+  "cached_tokens_share": 0.986,
+  "cached_tokens_source": "за всё окно, по /metrics сервера; проект vllm-serving-lab, коммит 6e99771",
+  "smoke": {
+    "demo": "одно продление, сумма верна",
+    "routes_passed": 26,
+    "routes_failed": 5,
+    "why": "4 теста агентского узла: сервер запущен без --enable-auto-tool-choice; 1 тест непонятной реплики: модель сочла «Ыыы» согласием, соглашаться было не с чем, бот переспросил"
+  },
+  "model_revision": "4f83f8f146fdf28b512a06562b671d7af4fab457",
+  "server_flags": "--dtype half --max-model-len 4096 --gpu-memory-utilization 0.45 --max-num-seqs 8 --enable-prompt-tokens-details --enable-prefix-caching --max-num-batched-tokens 2048",
+  "cache_kept_between_repeats": true,
+  "repeat_end_utc": {
+    "load-1.0-1": "00:59:28",
+    "load-2.0-1": "01:00:42",
+    "load-1.0-2": "01:03:07",
+    "load-2.0-2": "01:04:21",
+    "load-1.0-3": "01:06:46",
+    "load-2.0-3": "01:08:00"
+  },
+  "repeat_end_note": "время создания файла результата; начало повторов стенд тогда не записывал"
 }

@@ -7,6 +7,7 @@ import argparse
 import json
 import pathlib
 from collections import Counter
+from datetime import datetime, timezone
 
 from stand.client import ROOT, Stand
 from stand.load import run
@@ -36,7 +37,9 @@ def main() -> None:
         last = db.execute("SELECT coalesce(max(id), 0) AS id FROM agent.model_calls").fetchone()["id"]
     for repeat in range(1, args.repeats + 1):
         for rate in args.rates:
+            started = datetime.now(timezone.utc).isoformat(timespec="seconds")
             got = run(json.loads((ROOT / f"load/arrivals-joint-{rate}.json").read_text()))
+            got |= {"started_at": started, "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
             seen, last = gateway_view(stand, last)
             with (args.out / f"load-{rate}-{repeat}.json").open("x") as f:  # каждый прогон сохраняется сразу
                 f.write(json.dumps(got | {"repeat": repeat} | seen, ensure_ascii=False, indent=1) + "\n")
