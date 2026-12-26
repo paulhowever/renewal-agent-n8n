@@ -108,7 +108,7 @@ def test_one_more_year_does_not_add_seats(talk):
     assert [(r["seats"], r["months"]) for r in t.renewals()] == [(13, 12)]
 
 
-@pytest.mark.parametrize("text", ["5 мест добавьте", "Добавьте, пожалуйста, к нашей подписке 5 мест", "Выросли на 5 человек"])
+@pytest.mark.parametrize("text", ["5 мест добавьте", "Добавьте, пожалуйста, к нашей подписке 5 мест", "Нужно на 5 человек больше"])
 def test_added_seats_are_added_wherever_the_word_stands(talk, text):
     t = talk()
     t.say(f"{text}, продлите на год")
@@ -125,6 +125,25 @@ def test_decrease_is_never_offered_as_the_total(talk, text):
     t.say("Всего будет 5")
     t.say("Да, подтверждаю")
     assert [r["seats"] for r in t.renewals()] == [5]
+
+
+@pytest.mark.parametrize("before,text", [
+    ([], "Нужно -2 места, продлите на год"), ([], "Нас стало на 10 человек больше, продлите на год"),
+    ([], "К нам пришли новые сотрудники, 5 человек, продлите на год"), ([], "Можно ещё расчёт на 12 мест, продлите на год"),
+    ([ASK], "Добавьте ещё 2 места")])
+def test_what_is_not_a_plain_count_is_asked_not_offered(talk, before, text):
+    t = talk()
+    for turn in before:
+        t.say(turn)
+    assert "всего на новый срок?" in t.say(text)["answer"]
+    t.say("Да, подтверждаю")
+    assert t.renewals() == []
+
+
+def test_offer_names_the_seats_now_and_after(talk):
+    t = talk()
+    assert "сейчас 8, станет 14" in t.say(ASK)["answer"]
+    assert "сейчас" not in t.say("Продлите 8 мест на год")["answer"]
 
 
 def test_unclear_number_of_seats_is_asked_before_any_write(talk):

@@ -1,8 +1,10 @@
 //#include text.js
+//#include seats.js
 // Собирает условия продления и решает следующий шаг: спросить, посчитать, записать или закрыть.
 const { text, intent, slots, state } = $('Вход').first().json;
 const client = $json.body;
-const { low, ground, seatsKind, clearYes } = read(text);
+const said = read(text);
+const { low, ground, clearYes } = said;
 const out = (step, extra = {}) => [{ json: { step, client, state, ...extra } }];
 
 if ($json.statusCode === 404) return out('handoff', { reason: 'unknown_client' });
@@ -15,7 +17,7 @@ const planSaid = (stem) => new RegExp(`(тариф[а-я]*|план[а-я]*|(^|\
 
 // Модель называет число, а итог это или прибавка, решают слова рядом. Убыль не считаем: «минус 2» от чего? Спросим.
 const { seats: named, months } = ground(slots);
-const kind = named === null ? null : seatsKind(named, client.seats);
+const kind = named === null ? null : seatsKind(named, client.seats, Boolean(state.seats), said);
 const unclear = kind === 'ask';  // не угадываем и не вычитаем, даже если раньше число мест было известно
 const waiting = state.awaiting === 'renewal_consent';
 let seats = null;
