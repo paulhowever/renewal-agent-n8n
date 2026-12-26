@@ -1,0 +1,861 @@
+{
+  "id": "agent-inbound",
+  "name": "02А Агентский узел (база сравнения)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "errorWorkflow": "errors"
+  },
+  "nodes": [
+    {
+      "id": "c8f2ffa0-0dd7-5aeb-89cb-14b5b8b57060",
+      "name": "Вебхук",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-message",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "inbound-agent-message"
+    },
+    {
+      "id": "85707051-27fc-5c93-b489-8f36cf9a021a",
+      "name": "Принять событие",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM agent.accept_event($1, $2, $3, $4, $5)",
+        "options": {
+          "queryReplacement": "={{ [$json.body.event_id, $json.body.conversation_id, $json.body.contact_id, $json.body.text, $execution.id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "84fea78b-ef17-52f4-8799-c7b2b33cd462",
+      "name": "Новое событие?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.decision === 'process' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d3e63bcf-5f49-584a-8975-757181b574be",
+      "name": "Вернуть прежний ответ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        180
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "options": {},
+        "responseBody": "={{ JSON.stringify({ request_id: $json.request_id, replay: true, answer: $json.answer, status: $json.decision === 'replay' ? 'done' : 'in_progress' }) }}"
+      }
+    },
+    {
+      "id": "eb2606ad-26fb-53a0-963c-7d8102e01f3c",
+      "name": "Промпт агента",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT p.prompt_version, p.system_text, agent.mark($1, 'inbox')::text AS marked,\n       EXISTS (SELECT 1 FROM agent.opt_outs o WHERE o.contact_id = $2) AS opted_out\nFROM (SELECT 1) one LEFT JOIN agent.prompts p ON p.kind = 'agent' AND p.active",
+        "options": {
+          "queryReplacement": "={{ [$('Принять событие').first().json.request_id, $('Вебхук').first().json.body.contact_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "51104bdf-739a-55ea-a9f6-a790d3c6f026",
+      "name": "Клиент из CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=http://crm:8000/contacts/{{ $('Вебхук').first().json.body.contact_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Принять событие').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "89492487-1883-53e5-816a-fccc271a9a94",
+      "name": "Часы календаря",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=http://calendar:8000/slots?contact_id=clock",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Принять событие').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "890fbf28-f0b3-5047-87b6-f81a6f990a04",
+      "name": "Агент",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Вебхук').first().json.body.text }}",
+        "options": {
+          "systemMessage": "={{ $('Промпт агента').first().json.system_text }}\n\nКлиент из CRM: {{ $('Клиент из CRM').first().json.statusCode === 404 ? 'не найден, это не клиент' : JSON.stringify($('Клиент из CRM').first().json.body ?? 'CRM не ответила') }}\nБот отключён по просьбе клиента: {{ $('Промпт агента').first().json.opted_out ? 'да' : 'нет' }}\nСейчас: {{ $('Часы календаря').first().json.body?.now }}",
+          "maxIterations": 6,
+          "returnIntermediateSteps": true,
+          "enableStreaming": false
+        }
+      }
+    },
+    {
+      "id": "10faa694-6f1e-5f67-b399-bd7a531be3ce",
+      "name": "Модель",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        360
+      ],
+      "parameters": {
+        "model": "stand",
+        "options": {
+          "baseURL": "=http://gateway:8000/r/{{ $('Вебхук').first().json.body.conversation_id }}/{{ $('Принять событие').first().json.request_id }}/v1",
+          "temperature": 0,
+          "maxTokens": 400,
+          "maxRetries": 1,
+          "timeout": 13000
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "model-gateway",
+          "name": "Model gateway"
+        }
+      }
+    },
+    {
+      "id": "3ba88807-c901-5016-a1c8-43f6a62c6085",
+      "name": "Память",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1320,
+        360
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Вебхук').first().json.body.conversation_id }}",
+        "tableName": "agent_chat_history",
+        "contextWindowLength": 3
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "5d35422e-44ac-5f4d-88c0-279c7aed740a",
+      "name": "get_tariffs",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        360
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Тарифы и действующие цены за место в месяц",
+        "operation": "executeQuery",
+        "query": "SELECT p.plan_code, p.title, p.description, v.seat_month::text AS price_per_seat_month\nFROM agent.plans p JOIN agent.price_versions v ON v.plan_code = p.plan_code AND v.valid_to IS NULL ORDER BY v.seat_month",
+        "options": {}
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "7e97cb90-d098-58bb-9a7f-182f1e28c96e",
+      "name": "calculate_price",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        1760,
+        360
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Точная стоимость любого тарифа со скидкой на число мест и срок. Сам не считай",
+        "operation": "executeQuery",
+        "query": "-- next_step: модель хуже всего разбирала status, поэтому инструмент сам говорит, что делать дальше.\nSELECT q.status, q.seat_month::text, q.gross::text, q.discount_percent::text, q.rule_title, q.total::text,\n       CASE WHEN q.status = 'ok' THEN 'Назови сумму и спроси согласие. Записывай, только если клиент уже согласился с этой суммой'\n            ELSE 'Цены нет. Вызови handoff' END AS next_step\nFROM agent.quote($1, $2::int, $3::int) q",
+        "options": {
+          "queryReplacement": "={{ [$fromAI('plan_code', 'start, team или business', 'string'), $fromAI('seats', 'сколько мест всего', 'number'), $fromAI('months', 'срок в месяцах', 'number')] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "8ceb8eee-94e9-5802-b68e-77276aa3e188",
+      "name": "create_renewal",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        360
+      ],
+      "parameters": {
+        "toolDescription": "Записать продление в CRM. Только после явного согласия клиента с расчётом",
+        "method": "POST",
+        "url": "http://crm:8000/renewals",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Принять событие').first().json.request_id }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'renewal:' + $('Клиент из CRM').first().json.body.account_id + ':' + $('Клиент из CRM').first().json.body.paid_until }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ account_id: $('Клиент из CRM').first().json.body.account_id, plan_code: $fromAI('plan_code', 'start, team или business', 'string'), seats: $fromAI('seats', 'сколько мест всего', 'number'), months: $fromAI('months', 'срок в месяцах', 'number'), total: $fromAI('total', 'итоговая сумма из calculate_price, например 1000.00', 'string') }) }}"
+      }
+    },
+    {
+      "id": "51e1fe86-bd6b-51ab-85e0-4d895c6a02ce",
+      "name": "find_renewal",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        360
+      ],
+      "parameters": {
+        "toolDescription": "Проверить, записалось ли продление, если create_renewal вернул ошибку",
+        "method": "GET",
+        "url": "=http://crm:8000/renewals/by-operation/{{ encodeURIComponent('renewal:' + $('Клиент из CRM').first().json.body.account_id + ':' + $('Клиент из CRM').first().json.body.paid_until) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Принять событие').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "745e4068-33f7-586c-aeef-53dd3e356ac0",
+      "name": "create_lead",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        360
+      ],
+      "parameters": {
+        "toolDescription": "Записать заявку новой компании",
+        "method": "POST",
+        "url": "http://crm:8000/leads",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Принять событие').first().json.request_id }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'lead:' + $('Вебхук').first().json.body.conversation_id + ':' + encodeURIComponent(String($fromAI('company', 'название компании', 'string')).trim().toLowerCase()) }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ company: $fromAI('company', 'название компании', 'string'), contact: $fromAI('contact', 'имя клиента', 'string'), seats: $fromAI('seats', 'сколько мест всего', 'number') }) }}"
+      }
+    },
+    {
+      "id": "397192e7-f00e-586e-9ddb-82a276ed18c1",
+      "name": "free_slots",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        360
+      ],
+      "parameters": {
+        "toolDescription": "Свободное время для встреч, starts_at в UTC. Москва = UTC+3",
+        "method": "GET",
+        "url": "=http://calendar:8000/slots?contact_id={{ $('Вебхук').first().json.body.contact_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Принять событие').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "f817e623-ffdd-54c9-8a6b-b231ae46f247",
+      "name": "book_slot",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        360
+      ],
+      "parameters": {
+        "toolDescription": "Забронировать встречу. Только после согласия клиента с временем",
+        "method": "POST",
+        "url": "http://calendar:8000/bookings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Принять событие').first().json.request_id }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'meeting:' + $('Принять событие').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ slot_id: $fromAI('slot_id', 'slot_id из free_slots', 'string'), contact_id: $('Вебхук').first().json.body.contact_id }) }}"
+      }
+    },
+    {
+      "id": "5471e208-7989-5715-91d2-6864b2937602",
+      "name": "find_booking",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        360
+      ],
+      "parameters": {
+        "toolDescription": "Проверить, записалась ли встреча, если book_slot вернул ошибку",
+        "method": "GET",
+        "url": "=http://calendar:8000/bookings/by-operation/{{ encodeURIComponent('meeting:' + $('Принять событие').first().json.request_id) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Принять событие').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "67c3fe16-b351-53d0-bdfe-acb1cc743e18",
+      "name": "handoff",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        3300,
+        360
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Передать вопрос менеджеру",
+        "operation": "executeQuery",
+        "query": "INSERT INTO agent.handoffs (request_id, conversation_id, reason, summary, next_step)\nVALUES ($1, $2, 'agent_decision', coalesce($3, 'Модель не описала вопрос, смотрите чат'), 'Ответить клиенту в чате')\nON CONFLICT (request_id) DO UPDATE SET summary = excluded.summary RETURNING 'передано менеджеру' AS result",
+        "options": {
+          "queryReplacement": "={{ [$('Принять событие').first().json.request_id, $('Вебхук').first().json.body.conversation_id, $fromAI('summary', 'кратко: что нужно клиенту и почему нужен человек', 'string')] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "cb9d580e-654c-5473-9d9c-4113e7f941b2",
+      "name": "opt_out",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        3520,
+        360
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Клиент просит больше не писать",
+        "operation": "executeQuery",
+        "query": "INSERT INTO agent.opt_outs (contact_id, request_id) VALUES ($1, $2)\nON CONFLICT (contact_id) DO UPDATE SET request_id = excluded.request_id RETURNING 'контакт отключён' AS result",
+        "options": {
+          "queryReplacement": "={{ [$('Вебхук').first().json.body.contact_id, $('Принять событие').first().json.request_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "01d78fae-1ba1-51a8-bd26-f8ee0d762d99",
+      "name": "Маршрут по инструментам",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// У агента нет явного маршрута. Для отчёта он выводится из последнего вызванного инструмента.\nconst ROUTE = { calculate_price: 'renewal', create_renewal: 'renewal', find_renewal: 'renewal', get_tariffs: 'tariff_answer',\n  create_lead: 'new_lead', free_slots: 'meeting', book_slot: 'meeting', find_booking: 'meeting', handoff: 'handoff', opt_out: 'opt_out' };\nconst tools = ($json.intermediateSteps ?? []).map((s) => s.action.tool);\nreturn [{ json: { answer: $json.output, route: ROUTE[tools.at(-1)] ?? 'none', tools } }];"
+      }
+    },
+    {
+      "id": "c092cbaf-ef8d-5848-be1a-45e8229b2f27",
+      "name": "Сохранить ответ",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH m AS (SELECT agent.mark($1, 'agent', 'ok', NULL, $4, NULL, $5)),\n     n AS (SELECT count(*) AS marks FROM m)\nSELECT agent.finish_event($1, $2, $3, $4) AS stored, marks FROM n",
+        "options": {
+          "queryReplacement": "={{ [$('Принять событие').first().json.request_id, $execution.id, $json.answer, $json.route, $('Промпт агента').first().json.prompt_version] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "0ded74f7-7ad4-5eb9-88ac-17463f262f08",
+      "name": "Ответить",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "options": {},
+        "responseBody": "={{ JSON.stringify({ request_id: $('Принять событие').first().json.request_id, status: 'done', replay: false, route: $('Маршрут по инструментам').first().json.route, answer: $('Маршрут по инструментам').first().json.answer }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Модель": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Память": {
+      "ai_memory": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_tariffs": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculate_price": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_renewal": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "find_renewal": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "free_slots": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "book_slot": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "find_booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "handoff": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "opt_out": {
+      "ai_tool": [
+        [
+          {
+            "node": "Агент",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Вебхук": {
+      "main": [
+        [
+          {
+            "node": "Принять событие",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Принять событие": {
+      "main": [
+        [
+          {
+            "node": "Новое событие?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Новое событие?": {
+      "main": [
+        [
+          {
+            "node": "Промпт агента",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Вернуть прежний ответ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Промпт агента": {
+      "main": [
+        [
+          {
+            "node": "Клиент из CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Клиент из CRM": {
+      "main": [
+        [
+          {
+            "node": "Часы календаря",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Часы календаря": {
+      "main": [
+        [
+          {
+            "node": "Агент",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Агент": {
+      "main": [
+        [
+          {
+            "node": "Маршрут по инструментам",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Маршрут по инструментам": {
+      "main": [
+        [
+          {
+            "node": "Сохранить ответ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сохранить ответ": {
+      "main": [
+        [
+          {
+            "node": "Ответить",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

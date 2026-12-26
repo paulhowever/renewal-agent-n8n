@@ -1,0 +1,994 @@
+{
+  "id": "inbound",
+  "name": "01 Входящее сообщение",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "errorWorkflow": "errors"
+  },
+  "nodes": [
+    {
+      "id": "2f198544-fcd3-5d5b-9cfb-c2f01b6a8fe0",
+      "name": "Вебхук",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "message",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "inbound-message"
+    },
+    {
+      "id": "1f70ce4b-7d43-5f1a-8efc-5fcf993867be",
+      "name": "Принять событие",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM agent.accept_event($1, $2, $3, $4, $5)",
+        "options": {
+          "queryReplacement": "={{ [$json.body.event_id, $json.body.conversation_id, $json.body.contact_id, $json.body.text, $execution.id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "fdc417e3-cdee-5ea7-8ac3-d65b758dfcdb",
+      "name": "Новое событие?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "process",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "process",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "process",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "replay",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "replay",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "replay",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "in_progress",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "in_progress",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "in_progress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "263e683a-02ad-54cd-86dd-67161c14c95a",
+      "name": "Вернуть прежний ответ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        180
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "options": {},
+        "responseBody": "={{ JSON.stringify({ request_id: $json.request_id, status: 'done', replay: true, answer: $json.answer }) }}"
+      }
+    },
+    {
+      "id": "00ca5ad0-9f08-560d-97ac-0e0c3df682a1",
+      "name": "Уже обрабатывается",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        360
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "options": {
+          "responseCode": 202
+        },
+        "responseBody": "={{ JSON.stringify({ request_id: $json.request_id, status: 'in_progress' }) }}"
+      }
+    },
+    {
+      "id": "f44ae546-da31-5c6a-9387-50e40e1f5260",
+      "name": "Понять сообщение",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "understand"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "conversation_id": "={{ $('Вебхук').first().json.body.conversation_id }}",
+            "text": "={{ $('Вебхук').first().json.body.text }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "490ae73d-da49-5bc9-99eb-25272c6e74d6",
+      "name": "Прочитать разговор",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: $json.conversation }];"
+      }
+    },
+    {
+      "id": "2d6eb0c5-eda3-5d6b-8122-fb25ed7d4da7",
+      "name": "Понятое",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: $('Понять сообщение').first().json }];"
+      }
+    },
+    {
+      "id": "f8117506-5a1c-5001-a7c8-83a58bad2441",
+      "name": "Выбрать маршрут",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Намерение и место в разговоре -> маршрут. Модель маршрут не выбирает.\nconst { valid, error_code, intent, slots } = $json;\nconst { state, opted_out } = $('Прочитать разговор').first().json;\nconst to = (route, reason = null) => [{ json: { route, reason, intent, slots, state } }];\n\nif (opted_out) return to('handoff', 'opted_out_contact_wrote');\nif (!valid) return to('handoff', error_code);\n\nconst direct = { renewal: 'renewal', tariff: 'tariff_answer', new_lead: 'new_lead', meeting: 'meeting', opt_out: 'opt_out' };\nif (intent === 'human') return to('handoff', 'client_asked');\nif (direct[intent]) return to(direct[intent]);\n\n// confirm, decline, other: смысл зависит от того, чего бот сейчас ждёт.\nconst waiting = [['renewal', 'renewal'], ['meeting', 'meeting'], ['lead', 'new_lead']]\n  .find(([prefix]) => (state.awaiting ?? '').startsWith(prefix));\nif (waiting) return to(waiting[1]);\n// Соглашаться не с чем, но условия названы: это новая просьба продлить.\nif (intent === 'confirm' && (slots.seats || slots.months)) return to('renewal');\nreturn state.unclear ? to('handoff', 'not_understood') : to('clarify');"
+      }
+    },
+    {
+      "id": "51cb468b-388e-5fef-af53-48382ef75b2c",
+      "name": "Маршрут",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "renewal",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "renewal",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "renewal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "tariff_answer",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "tariff_answer",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "tariff_answer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "new_lead",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "new_lead",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "new_lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "meeting",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "meeting",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "meeting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "opt_out",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "opt_out",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "opt_out",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "clarify",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "clarify",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "clarify",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "handoff",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "handoff",
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "handoff",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f95d89e5-d7be-51da-a00f-5b858ab7c77b",
+      "name": "Продление",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        -540
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "renewal"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $('Принять событие').first().json.request_id }}",
+            "conversation_id": "={{ $('Вебхук').first().json.body.conversation_id }}",
+            "contact_id": "={{ $('Вебхук').first().json.body.contact_id }}",
+            "text": "={{ $('Вебхук').first().json.body.text }}",
+            "intent": "={{ $json.intent }}",
+            "slots": "={{ $json.slots }}",
+            "state": "={{ $json.state }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "6a3ac8a9-4662-57b1-b4c3-be3cd1b92469",
+      "name": "Ответ о тарифе",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        -360
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "tariff_answer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $('Принять событие').first().json.request_id }}",
+            "conversation_id": "={{ $('Вебхук').first().json.body.conversation_id }}",
+            "contact_id": "={{ $('Вебхук').first().json.body.contact_id }}",
+            "text": "={{ $('Вебхук').first().json.body.text }}",
+            "intent": "={{ $json.intent }}",
+            "slots": "={{ $json.slots }}",
+            "state": "={{ $json.state }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "579e4dd1-b4b9-5187-b670-acd3461e125c",
+      "name": "Новый лид",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        -180
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "new_lead"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $('Принять событие').first().json.request_id }}",
+            "conversation_id": "={{ $('Вебхук').first().json.body.conversation_id }}",
+            "contact_id": "={{ $('Вебхук').first().json.body.contact_id }}",
+            "text": "={{ $('Вебхук').first().json.body.text }}",
+            "intent": "={{ $json.intent }}",
+            "slots": "={{ $json.slots }}",
+            "state": "={{ $json.state }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "70500872-2e29-5619-a562-e46aec4485f7",
+      "name": "Встреча",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "meeting"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $('Принять событие').first().json.request_id }}",
+            "conversation_id": "={{ $('Вебхук').first().json.body.conversation_id }}",
+            "contact_id": "={{ $('Вебхук').first().json.body.contact_id }}",
+            "text": "={{ $('Вебхук').first().json.body.text }}",
+            "intent": "={{ $json.intent }}",
+            "slots": "={{ $json.slots }}",
+            "state": "={{ $json.state }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "cbea10eb-1d18-59b9-bed6-289287dba549",
+      "name": "Отказ от контакта",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        180
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "opt_out"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $('Принять событие').first().json.request_id }}",
+            "conversation_id": "={{ $('Вебхук').first().json.body.conversation_id }}",
+            "contact_id": "={{ $('Вебхук').first().json.body.contact_id }}",
+            "text": "={{ $('Вебхук').first().json.body.text }}",
+            "intent": "={{ $json.intent }}",
+            "slots": "={{ $json.slots }}",
+            "state": "={{ $json.state }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "4937349e-cd54-533e-9013-ddefd1a454c5",
+      "name": "Уточнить, чем помочь",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        360
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { route: 'clarify', state: { ...$json.state, unclear: 1 }, answer: 'Могу рассказать о тарифах, посчитать и оформить продление, записать на встречу или позвать менеджера. Что нужно?' } }];"
+      }
+    },
+    {
+      "id": "e081577d-5f78-5480-86bd-78d31306bba1",
+      "name": "Нужен человек?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.route === 'handoff' && !$json.answer }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b9f2d146-b0aa-55e0-aaf4-6c97b81363c9",
+      "name": "Передать человеку",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        180
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "handoff"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $('Принять событие').first().json.request_id }}",
+            "conversation_id": "={{ $('Вебхук').first().json.body.conversation_id }}",
+            "text": "={{ $('Вебхук').first().json.body.text }}",
+            "reason": "={{ $json.reason }}",
+            "state": "={{ $json.state }}",
+            "history": "={{ $('Прочитать разговор').first().json.history }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "80aa827c-7c31-555b-ad20-08d34dd37593",
+      "name": "Итог реплики",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { reason: null, ...$json } }];"
+      }
+    },
+    {
+      "id": "9161d14c-6394-57f4-a90f-688457a6d79c",
+      "name": "Сохранить ответ",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH saved AS (\n  UPDATE agent.conversations SET state = $5::jsonb, route = $4, updated_at = clock_timestamp()\n  WHERE conversation_id = $6 AND EXISTS (SELECT 1 FROM agent.inbox_events\n        WHERE request_id = $1 AND execution_id = $2 AND status = 'processing')\n  RETURNING 1),\nmarked AS (SELECT agent.mark($1, 'answer', $7, $8, $4))\nSELECT agent.finish_event($1, $2, $3, $4) AS stored, (SELECT count(*) FROM saved) AS conversations,\n       (SELECT count(*) FROM marked) AS marks",
+        "options": {
+          "queryReplacement": "={{ [$('Принять событие').first().json.request_id, $execution.id, $json.answer, $json.route, JSON.stringify($json.state ?? {}), $('Вебхук').first().json.body.conversation_id, $json.reason ? 'handoff' : 'ok', $json.reason] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "8364a8c2-751a-56a0-9291-81601db55ea5",
+      "name": "Ответить",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "options": {},
+        "responseBody": "={{ JSON.stringify({ request_id: $('Принять событие').first().json.request_id, status: 'done', replay: false, route: $('Итог реплики').first().json.route, answer: $('Итог реплики').first().json.answer }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Маршрут": {
+      "main": [
+        [
+          {
+            "node": "Продление",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ответ о тарифе",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Новый лид",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Встреча",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Отказ от контакта",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Уточнить, чем помочь",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Передать человеку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Продление": {
+      "main": [
+        [
+          {
+            "node": "Нужен человек?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ответ о тарифе": {
+      "main": [
+        [
+          {
+            "node": "Нужен человек?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Новый лид": {
+      "main": [
+        [
+          {
+            "node": "Нужен человек?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Встреча": {
+      "main": [
+        [
+          {
+            "node": "Нужен человек?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Отказ от контакта": {
+      "main": [
+        [
+          {
+            "node": "Нужен человек?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Уточнить, чем помочь": {
+      "main": [
+        [
+          {
+            "node": "Нужен человек?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Нужен человек?": {
+      "main": [
+        [
+          {
+            "node": "Передать человеку",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Итог реплики",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Передать человеку": {
+      "main": [
+        [
+          {
+            "node": "Итог реплики",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Вебхук": {
+      "main": [
+        [
+          {
+            "node": "Принять событие",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Принять событие": {
+      "main": [
+        [
+          {
+            "node": "Новое событие?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Новое событие?": {
+      "main": [
+        [
+          {
+            "node": "Понять сообщение",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Вернуть прежний ответ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Уже обрабатывается",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Понять сообщение": {
+      "main": [
+        [
+          {
+            "node": "Прочитать разговор",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Прочитать разговор": {
+      "main": [
+        [
+          {
+            "node": "Понятое",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Понятое": {
+      "main": [
+        [
+          {
+            "node": "Выбрать маршрут",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Выбрать маршрут": {
+      "main": [
+        [
+          {
+            "node": "Маршрут",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Итог реплики": {
+      "main": [
+        [
+          {
+            "node": "Сохранить ответ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сохранить ответ": {
+      "main": [
+        [
+          {
+            "node": "Ответить",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

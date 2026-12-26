@@ -1,0 +1,701 @@
+{
+  "id": "write-once",
+  "name": "20 Запись без повторов",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "errorWorkflow": "errors"
+  },
+  "nodes": [
+    {
+      "id": "7ab0ed33-b224-5ea2-af25-2fccadd260ce",
+      "name": "Вход",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "request_id",
+              "type": "string"
+            },
+            {
+              "name": "operation_id",
+              "type": "string"
+            },
+            {
+              "name": "kind",
+              "type": "string"
+            },
+            {
+              "name": "url",
+              "type": "string"
+            },
+            {
+              "name": "payload",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2956e3d3-9e48-51de-a620-5d08283b9b51",
+      "name": "Открыть операцию",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO agent.operations AS o (operation_id, kind, request_id, payload) VALUES ($1, $2, $3, $4::jsonb)\nON CONFLICT (operation_id) DO UPDATE SET request_id = excluded.request_id, updated_at = clock_timestamp()\nRETURNING o.status, o.result, (o.xmax = 0) AS is_new",
+        "options": {
+          "queryReplacement": "={{ [$json.operation_id, $json.kind, $json.request_id, JSON.stringify($json.payload)] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "6098b63d-852a-555d-9892-5bca89d5c5f4",
+      "name": "Что известно об операции?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "записана",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "записана",
+                    "leftValue": "={{ $json.status === 'confirmed' ? 'записана' : $json.is_new ? 'новая' : 'итог неизвестен' }}",
+                    "rightValue": "записана",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "новая",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "новая",
+                    "leftValue": "={{ $json.status === 'confirmed' ? 'записана' : $json.is_new ? 'новая' : 'итог неизвестен' }}",
+                    "rightValue": "новая",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "итог неизвестен",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "итог неизвестен",
+                    "leftValue": "={{ $json.status === 'confirmed' ? 'записана' : $json.is_new ? 'новая' : 'итог неизвестен' }}",
+                    "rightValue": "итог неизвестен",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a04ce63c-8a25-5144-ac90-a87d8ebfe43b",
+      "name": "Вернуть прежний итог",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -180
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { status: 'confirmed', record: $json.result, error_code: null } }];"
+      }
+    },
+    {
+      "id": "ec8a76d3-a22d-5fea-97a4-2bcd32844ef9",
+      "name": "Записать",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Вход').first().json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Вход').first().json.request_id }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $('Вход').first().json.operation_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Вход').first().json.payload) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f3525d13-9e9b-5b6b-8e1f-8bf05b14deaf",
+      "name": "Разобрать ответ записи",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Ответ на запись. Повторять вслепую нельзя: всё, что не ясный успех и не ясный отказ, проверяется чтением.\nconst s = $json.statusCode;\nif (s === 200 || s === 201) return [{ json: { next: 'done', status: 'confirmed', record: $json.body, error_code: null } }];\nif (s === 409 || s === 422) return [{ json: { next: 'done', status: 'rejected', record: null, error_code: `crm_http_${s}` } }];\nreturn [{ json: { next: 'read', status: 'unknown', record: null, error_code: s ? `crm_http_${s}` : 'crm_no_reply' } }];"
+      }
+    },
+    {
+      "id": "a1173092-b82c-5efb-8d8e-5b6ee698d951",
+      "name": "Итог ясен?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.next === 'done' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6f94c2a3-6fe6-56e3-a18e-d173989fa70d",
+      "name": "Найти по ключу операции",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        180
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Вход').first().json.url }}/by-operation/{{ encodeURIComponent($('Вход').first().json.operation_id) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Вход').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "27ec9560-fb56-5684-ba73-c7e1a1c84f95",
+      "name": "Разобрать ответ чтения",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        180
+      ],
+      "parameters": {
+        "jsCode": "// Чтение по ключу операции: запись есть, записи точно нет или CRM молчит.\nconst s = $json.statusCode;\nif (s === 200) return [{ json: { next: 'done', status: 'confirmed', record: $json.body, error_code: 'reply_lost_record_found' } }];\nif (s === 404) return [{ json: { next: 'absent', status: 'unknown', record: null, error_code: 'crm_write_not_found' } }];\nreturn [{ json: { next: 'silent', status: 'unknown', record: null, error_code: s ? `crm_http_${s}` : 'crm_no_reply' } }];"
+      }
+    },
+    {
+      "id": "3947b87e-54e1-5de4-ad55-0fb82418ab60",
+      "name": "Что показало чтение?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1540,
+        180
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "done",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "done",
+                    "leftValue": "={{ $json.next }}",
+                    "rightValue": "done",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "absent",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "absent",
+                    "leftValue": "={{ $json.next }}",
+                    "rightValue": "absent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "silent",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "silent",
+                    "leftValue": "={{ $json.next }}",
+                    "rightValue": "silent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "835dc1ab-6c86-5eb3-997f-17c38f05250a",
+      "name": "Повтор ещё не делали?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $runIndex === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "80351960-e363-5ff1-a8f3-e61ff3eba7d3",
+      "name": "Ещё спросить CRM?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        360
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $runIndex < 2 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "126b2427-e8a9-52d2-b0a9-7ed399e9f1ef",
+      "name": "Подождать",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        360
+      ],
+      "parameters": {
+        "amount": 1,
+        "unit": "seconds"
+      },
+      "webhookId": "54ec856d-4c61-53db-9b7b-4afaff022f6f"
+    },
+    {
+      "id": "8b8960ab-8168-50ec-bce2-4ccb4b7af675",
+      "name": "Закрыть операцию",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE agent.operations\nSET status = $2, result = coalesce($3::jsonb, result), updated_at = clock_timestamp()\nWHERE operation_id = $1\nRETURNING status, result, agent.mark($4, 'crm_write', $2, $5, kind)::text AS marked",
+        "options": {
+          "queryReplacement": "={{ [$('Вход').first().json.operation_id, $json.status, $json.record ? JSON.stringify($json.record) : null, $('Вход').first().json.request_id, $json.error_code] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "bb367e5a-b3f6-5e14-9969-8bae4e87ffff",
+      "name": "Итог",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { status: $json.status, record: $json.result } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Вход": {
+      "main": [
+        [
+          {
+            "node": "Открыть операцию",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Открыть операцию": {
+      "main": [
+        [
+          {
+            "node": "Что известно об операции?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Что известно об операции?": {
+      "main": [
+        [
+          {
+            "node": "Вернуть прежний итог",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Записать",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Найти по ключу операции",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Записать": {
+      "main": [
+        [
+          {
+            "node": "Разобрать ответ записи",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Разобрать ответ записи": {
+      "main": [
+        [
+          {
+            "node": "Итог ясен?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Итог ясен?": {
+      "main": [
+        [
+          {
+            "node": "Закрыть операцию",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Найти по ключу операции",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Найти по ключу операции": {
+      "main": [
+        [
+          {
+            "node": "Разобрать ответ чтения",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Разобрать ответ чтения": {
+      "main": [
+        [
+          {
+            "node": "Что показало чтение?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Что показало чтение?": {
+      "main": [
+        [
+          {
+            "node": "Закрыть операцию",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Повтор ещё не делали?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ещё спросить CRM?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Повтор ещё не делали?": {
+      "main": [
+        [
+          {
+            "node": "Записать",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Закрыть операцию",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ещё спросить CRM?": {
+      "main": [
+        [
+          {
+            "node": "Подождать",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Закрыть операцию",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подождать": {
+      "main": [
+        [
+          {
+            "node": "Найти по ключу операции",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Закрыть операцию": {
+      "main": [
+        [
+          {
+            "node": "Итог",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

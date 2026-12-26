@@ -1,0 +1,307 @@
+{
+  "id": "understand",
+  "name": "02 Понять сообщение",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "errorWorkflow": "errors"
+  },
+  "nodes": [
+    {
+      "id": "c9043017-d089-5dac-a68c-6bbaa4065a94",
+      "name": "Вход",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "request_id",
+              "type": "string"
+            },
+            {
+              "name": "conversation_id",
+              "type": "string"
+            },
+            {
+              "name": "text",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4e9d1d04-3431-503e-93b0-bff9e7363dc8",
+      "name": "Прочитать разговор",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT c.state, EXISTS (SELECT 1 FROM agent.opt_outs o WHERE o.contact_id = c.contact_id) AS opted_out,\n       (SELECT coalesce(json_agg(json_build_object('text', h.text, 'answer', h.answer) ORDER BY h.received_at), '[]')\n        FROM (SELECT text, answer, received_at FROM agent.inbox_events\n              WHERE conversation_id = $1 AND status = 'done' ORDER BY received_at DESC LIMIT 3) h) AS history,\n       p.prompt_version, p.system_text,\n       (SELECT json_agg(json_build_object('text', e.user_text, 'reply', e.reply) ORDER BY e.id)\n        FROM agent.dialog_examples e) AS examples,\n       agent.mark($2, 'inbox')::text AS marked\nFROM agent.conversations c LEFT JOIN agent.prompts p ON p.kind = 'extract' AND p.active\nWHERE c.conversation_id = $1",
+        "options": {
+          "queryReplacement": "={{ [$json.conversation_id, $json.request_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "6b3f7daf-bb9a-5cd0-ab60-ae0f1078885c",
+      "name": "Собрать запрос",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Запрос к модели: правила из PostgreSQL, примеры, до трёх прошлых реплик и новая реплика.\nconst c = $json;\nif (!c.system_text) throw new Error('нет действующего промпта');\nconst { text } = $('Вход').first().json;\nconst messages = [{ role: 'system', content: c.system_text }];\nfor (const e of c.examples ?? []) {\n  messages.push({ role: 'user', content: e.text }, { role: 'assistant', content: JSON.stringify(e.reply) });\n}\nfor (const h of c.history) {\n  messages.push({ role: 'user', content: h.text }, { role: 'assistant', content: h.answer });\n}\nmessages.push({ role: 'user', content: text });\n\nconst nullable = (type) => ({ type: [type, 'null'] });\nconst properties = {\n  intent: { type: 'string', enum: ['renewal', 'tariff', 'new_lead', 'meeting', 'confirm', 'decline', 'human', 'opt_out', 'other'] },\n  seats: nullable('integer'), months: nullable('integer'),\n  plan: nullable('string'), company: nullable('string'), contact: nullable('string'),\n  date: nullable('string'), time: nullable('string'), timezone: nullable('string'),\n};\nreturn [{ json: {\n  messages, max_tokens: 160, temperature: 0,\n  response_format: { type: 'json_schema', json_schema: { name: 'message', strict: true,\n    schema: { type: 'object', properties, required: Object.keys(properties), additionalProperties: false } } },\n} }];"
+      }
+    },
+    {
+      "id": "043e8bd7-44e4-59b6-81b2-5c7c26a819bf",
+      "name": "Спросить модель",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://gateway:8000/r/{{ $('Вход').first().json.conversation_id }}/{{ $('Вход').first().json.request_id }}/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Вход').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 13000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Собрать запрос').first().json) }}"
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "4899ad0d-191e-536b-b75b-aaf7908b159e",
+      "name": "Проверить ответ модели",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Ответ модели — недоверенный текст. Дальше проходят только известные намерения и поля нужных типов.\nconst INTENTS = ['renewal', 'tariff', 'new_lead', 'meeting', 'confirm', 'decline', 'human', 'opt_out', 'other'];\nconst INTS = ['seats', 'months'];\nconst TEXTS = ['plan', 'company', 'contact', 'date', 'time', 'timezone'];\nconst { statusCode, body } = $json;\nconst fail = (error_code) => [{ json: { valid: false, error_code, intent: null, slots: null, model: body?.model ?? null } }];\n\nif (statusCode !== 200) return fail(statusCode ? `model_http_${statusCode}` : 'model_unreachable');\n\nlet data;\ntry {\n  data = JSON.parse(body.choices[0].message.content);\n} catch (e) {\n  return fail('invalid_model_json');\n}\nif (data === null || typeof data !== 'object' || !INTENTS.includes(data.intent)) return fail('invalid_model_json');\n\nconst slots = {};\nfor (const key of INTS) {\n  const value = data[key] ?? null;\n  if (value !== null && !Number.isInteger(value)) return fail('invalid_model_json');\n  slots[key] = value;\n}\nfor (const key of TEXTS) {\n  const value = data[key] ?? null;\n  if (value !== null && typeof value !== 'string') return fail('invalid_model_json');\n  slots[key] = value === null || value.trim() === '' ? null : value.trim();\n}\nreturn [{ json: { valid: true, error_code: null, intent: data.intent, slots, model: body.model } }];"
+      }
+    },
+    {
+      "id": "d82a7280-7ca4-5b2c-84cf-02d1b1994c4e",
+      "name": "Нужен повтор?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ !$json.valid && $runIndex === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "aff3f858-e70a-50b7-864d-821d595f362b",
+      "name": "Подождать секунду",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        180
+      ],
+      "parameters": {
+        "amount": 1,
+        "unit": "seconds"
+      },
+      "webhookId": "719a4bca-d263-5267-8d89-efcd85eb7299"
+    },
+    {
+      "id": "2128a2e9-b271-549e-aad2-7d2ca8a72545",
+      "name": "Отметить этап модели",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT agent.mark($1, 'model', CASE WHEN $2::boolean THEN 'ok' ELSE 'error' END, $3, NULL, $4, $5)::text AS marked",
+        "options": {
+          "queryReplacement": "={{ [$('Вход').first().json.request_id, $json.valid, $json.error_code, $json.model, $('Прочитать разговор').first().json.prompt_version] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "1ce64381-db8a-5960-845e-e51116fff7ce",
+      "name": "Сверить с текстом",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Разбор слов клиента. Модель может ошибиться, поэтому каждое число и согласие сверяются с текстом.\nconst read = (text) => {\n  const low = text.toLowerCase().replace(/ё/g, 'е').replace(/(\\d)[ \\u00a0](?=\\d{3}(?!\\d))/g, '$1')  // «1 200» — одно число\n    .replace(/(^|\\s)\\+\\s*(?=\\d)/g, '$1плюс ');\n  const words = low.match(/[а-яa-z]+|\\d+/g) ?? [];\n  const has = (...stems) => words.some((w) => stems.some((s) => w.startsWith(s)));\n\n  const FORMS = [[1, /^(один|одного|одно|одна|одну|одной|одному)$/], [2, /^(два|две|двух|двум|двое|двоих|двоим|пара|пару)$/],\n    [3, /^(три|трех|трем|трое|троих|троим)$/], [4, /^(четыре|четырех|четырем|четверо|четверых|четверым)$/],\n    [5, /^(пять|пяти|пятеро|пятерых|пятерым)$/], [6, /^(шесть|шести|шестеро|шестерых|шестерым)$/],\n    [7, /^(семь|семи|семеро|семерых|семерым)$/], [8, /^(восемь|восьми|восьмеро|восьмерых|восьмерым)$/],\n    [9, /^(девять|девяти)$/], [10, /^(десять|десяти|десяток|десятка)$/], [11, /^одиннадцат[ьи]$/], [12, /^двенадцат[ьи]$/],\n    [13, /^тринадцат[ьи]$/], [14, /^четырнадцат[ьи]$/], [15, /^пятнадцат[ьи]$/], [16, /^шестнадцат[ьи]$/],\n    [17, /^семнадцат[ьи]$/], [18, /^восемнадцат[ьи]$/], [19, /^девятнадцат[ьи]$/], [20, /^двадцат[ьи]$/], [30, /^тридцат[ьи]$/],\n    [40, /^сорока?$/], [50, /^пят(ьдесят|идесяти)$/], [60, /^шест(ьдесят|идесяти)$/], [70, /^сем(ьдесят|идесяти)$/],\n    [80, /^вос(емьдесят|ьмидесяти)$/], [90, /^девяност[оа]$/], [100, /^ст[оа]$/], [200, /^дв(ести|ухсот)$/],\n    [300, /^тр(иста|ехсот)$/], [400, /^четыре(ста|хсот)$/], [500, /^пят(ьсот|исот)$/]];\n  const size = (n) => (n >= 100 ? 100 : n >= 20 ? 10 : 1);\n  // Соседние числительные складываются: «двадцать пять» — это 25.\n  const tokens = [];\n  for (const w of words) {\n    const n = /^\\d+$/.test(w) ? Number(w) : FORMS.find(([, rx]) => rx.test(w))?.[0];\n    const last = tokens.at(-1);\n    if (n === undefined) tokens.push({ word: w });\n    else if (last?.spelled && !/^\\d/.test(w) && size(n) < size(last.last)) { last.n += n; last.last = n; }\n    else tokens.push({ n, last: n, spelled: !/^\\d/.test(w) });\n  }\n  // Сроки в месяцах. Число, занятое сроком, числом мест уже не считается.\n  // «2027 год», «уже 2 года», «в этом месяце» — не срок продления.\n  const months = new Set();\n  const named = new Set();  // сроки, названные прямо: «на год», «за полгода»; их можно брать и без модели\n  const PAST = ['уже', 'этого', 'этом', 'прошлый', 'прошлого'];\n  tokens.forEach((t, i) => {\n    const w = t.word ?? '';\n    const before = [tokens[i - 1], tokens[i - 2]].find((x) => x?.n !== undefined);\n    const near = tokens[i - 1]?.n !== undefined || /^(года|лет)$/.test(w) ? before : undefined;\n    const add = (m, start) => {\n      if (PAST.includes(tokens[start - 1]?.word)) return;\n      months.add(m);\n      if (['на', 'за', 'срок', 'сроком'].includes(tokens[start - 1]?.word) || tokens.length <= 3) named.add(m);\n    };\n    const term = (unit, bare) => {\n      if (near && unit === 12 && near.n >= 1900) { near.term = true; near.year = true; return; }\n      if (near) { near.term = true; add(near.n * unit, tokens.indexOf(near)); } else if (bare) add(bare, i);\n    };\n    if (w === 'месяце') return;\n    if (/^мес(?!т)/.test(w)) term(1, /^(месяцев|месяца)$/.test(w) ? 0 : 1);\n    else if (/^квартал/.test(w)) term(3, 3);\n    else if (/^(полгод|полугод)/.test(w)) add(6, i);\n    else if (/^(год|года|лет|годик|годов\\S*)$/.test(w)) {\n      const prev = tokens[i - 1]?.word;\n      if (/^полтор|^полутор/.test(prev ?? '')) add(18, i - 1);\n      else if (prev === 'пол') add(6, i - 1);\n      else term(12, /^(года|лет)$/.test(w) ? 0 : 12);\n    } else if (/^двухлет/.test(w)) add(24, i);\n    else if (/^трехлет/.test(w)) add(36, i);\n  });\n  const numbers = tokens.filter((t) => t.n !== undefined);\n  const spoken = (n) => numbers.some((t) => t.n === n);\n  const seatsSaid = (n) => numbers.some((t) => t.n === n && !t.term);\n\n  // Число мест и срок: ответ модели принимаем, только если клиент это написал. Пропустила модель —\n  // берём из текста, но лишь когда вариант один: «30 человек», «на год».\n  const people = tokens.filter((t, i) => t.n > 0 && !t.term && /^(мест|человек|сотрудник|лиценз|пользовател)/.test(tokens[i + 1]?.word ?? ''));\n  const oneNumber = people.length === 1 && numbers.filter((t) => !t.term).length === 1 && !has('был', 'вместо', 'сейчас');\n  const ground = (slots) => ({\n    seats: slots.seats > 0 && seatsSaid(slots.seats) ? slots.seats : oneNumber ? people[0].n : null,\n    months: slots.months !== null && months.has(slots.months) ? slots.months : months.size === 1 && named.size === 1 ? [...named][0] : null,\n  });\n\n  // Итог, прибавка или убыль — решает ближайшее слово перед числом: «теперь нас 14», «ещё 6», «уволились 3».\n  const TOTAL = ['станет', 'будет', 'всего', 'теперь', 'нас', 'итого', 'до', 'остав', 'остал', 'остан', 'нужно'];\n  const MORE = ['еще', 'плюс', 'добав', 'прибав', 'докуп', 'дополнительн'];\n  const LESS = ['минус', 'убер', 'убав', 'уволи', 'ушл', 'ушел', 'сократ'];\n  const seatsKind = (n) => {\n    const i = tokens.findIndex((t) => t.n === n && !t.term);\n    const word = (k) => tokens[k]?.word ?? '';\n    const after = [word(i + 1), word(i + 2)];\n    if (word(i - 1) === 'на' && after.includes('меньше')) return 'less';\n    if (word(i - 1) === 'на' && (after.includes('больше') || has('увелич'))) return 'more';\n    if (/^(нов|дополнит)/.test(after[0])) return 'more';\n    for (const w of [word(i - 1), word(i - 2), word(i - 3)]) {\n      for (const [kind, stems] of [['less', LESS], ['more', MORE], ['total', TOTAL]]) {\n        if (stems.some((s) => (s.length < 4 ? w === s : w.startsWith(s)))) return kind;\n      }\n    }\n    return 'total';\n  };\n\n  // Согласие: в реплике есть прямое «да» и нет ни одного слова, которое может его менять.\n  // Список закрытый: незнакомое слово означает «переспросить», а не «оформить».\n  const YES = ['да', 'даа', 'ок', 'окей', 'ага', 'угу', 'хорошо', 'давайте', 'конечно', 'верно', 'правильно', 'подходит',\n    'устраивает', 'годится', 'согласен', 'согласна', 'согласны', 'подтверждаю', 'подтверждаем', 'оформляйте', 'оформляем',\n    'оформите', 'оформляй', 'продлевайте', 'продлеваем', 'продлите', 'записывайте', 'запишите', 'записываем', 'бронируйте',\n    'забронируйте', 'беру', 'берем', 'договорились', 'принято', 'ok', 'okay', 'давай'];\n  const CALM = ['все', 'так', 'это', 'эти', 'нас', 'нам', 'меня', 'мне', 'мы', 'я', 'на', 'за', 'и', 'с', 'в', 'по', 'этих',\n    'таких', 'условиях', 'условия', 'условиями', 'цена', 'цену', 'ценой', 'новая', 'новую', 'новой', 'новые', 'сумма', 'сумму',\n    'суммой', 'расчет', 'расчетом', 'предложение', 'предложением', 'продление', 'подписка', 'подписку', 'встреча', 'встречу',\n    'время', 'тогда', 'пожалуйста', 'спасибо', 'благодарю', 'отлично', 'супер', 'понятно', 'ясно', 'готовы', 'готов',\n    'готова', 'полностью', 'точно', 'добрый', 'день', 'здравствуйте', 'привет', 'мест', 'места', 'место', 'человек',\n    'лицензий', 'лицензии', 'лицензия', 'тариф', 'можно', 'оформлять', 'ну', 'что', 'же',\n    'месяц', 'месяца', 'месяцев', 'мес', 'год', 'года', 'лет', 'полгода', 'квартал'];\n  const near1 = (x, y) => {  // «афармляйте» пишут на слух, поэтому о и а равны; плюс одна опечатка в длинном слове\n    const [a, b] = [x, y].map((w) => w.replace(/о/g, 'а'));\n    if (a === b) return true;\n    if (a.startsWith('не') !== b.startsWith('не')) return false;\n    if (a.length < 7 || Math.abs(a.length - b.length) > 1) return false;\n    let i = 0;\n    while (i < a.length && a[i] === b[i]) i++;\n    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);\n  };\n  // known — числа и срок, на которые клиент уже смотрит: повторить их можно, назвать другие — нет.\n  const clearYes = (known = { numbers: [], months: null }) => {\n    if (text.includes('?')) return false;\n    const said = read(low.replace(/вопросов (больше )?нет|нет вопросов|без изменений/g, ''));\n    const plain = said.tokens.filter((t) => t.word).map((t) => t.word);\n    const yes = plain.filter((w) => YES.some((y) => near1(w, y)));\n    // «Хорошо, спасибо, понятно» — вежливость, а «сумма за год, да» — вопрос без знака.\n    if (yes.every((w) => w === 'хорошо') && plain.some((w) => ['спасибо', 'понятно', 'ясно'].includes(w))) return false;\n    if (yes.length === 1 && yes[0] === 'да' && plain.length > 2 && plain.at(-1) === 'да') return false;\n    return yes.length > 0\n      && plain.every((w) => [...YES, ...CALM].some((y) => near1(w, y)))\n      && said.termsAre(known.months)\n      && said.tokens.every((t) => t.n === undefined || (t.term && !t.year) || known.numbers.includes(t.n));\n  };\n  const termsAre = (m) => [...months].every((x) => x === m);\n  return { low, words, tokens, termsAre, has, spoken, ground, seatsKind, clearYes };\n};\n// Сверяем разбор модели со словами клиента: числа, которых он не писал, дальше не идут.\nconst checked = $('Проверить ответ модели').last().json;\nconst conversation = $('Прочитать разговор').first().json;\nif (!checked.valid) return [{ json: { ...checked, conversation } }];\n\nconst { has, ground } = read($('Вход').first().json.text);\nconst PERSON = ['менеджер', 'человек', 'людьми', 'людей', 'сотрудник', 'оператор', 'специалист', 'жив', 'поддержк', 'соедин', 'позов', 'переключ'];\n// «Подумаем» модель иногда читает как просьбу позвать человека. Если ждём согласия, верим словам.\nconst doubt = checked.intent === 'human' && conversation.state.awaiting && !has(...PERSON);\nreturn [{ json: { ...checked, intent: doubt ? 'other' : checked.intent,\n  slots: { ...checked.slots, ...ground(checked.slots) }, conversation } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Вход": {
+      "main": [
+        [
+          {
+            "node": "Прочитать разговор",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Прочитать разговор": {
+      "main": [
+        [
+          {
+            "node": "Собрать запрос",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Собрать запрос": {
+      "main": [
+        [
+          {
+            "node": "Спросить модель",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Спросить модель": {
+      "main": [
+        [
+          {
+            "node": "Проверить ответ модели",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверить ответ модели": {
+      "main": [
+        [
+          {
+            "node": "Нужен повтор?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Нужен повтор?": {
+      "main": [
+        [
+          {
+            "node": "Подождать секунду",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Отметить этап модели",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подождать секунду": {
+      "main": [
+        [
+          {
+            "node": "Спросить модель",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Отметить этап модели": {
+      "main": [
+        [
+          {
+            "node": "Сверить с текстом",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

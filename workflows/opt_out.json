@@ -1,0 +1,116 @@
+{
+  "id": "opt_out",
+  "name": "14 Отказ от контакта",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "errorWorkflow": "errors"
+  },
+  "nodes": [
+    {
+      "id": "39fef02c-3011-5a0d-8d25-73657cdc86d5",
+      "name": "Вход",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "request_id",
+              "type": "string"
+            },
+            {
+              "name": "conversation_id",
+              "type": "string"
+            },
+            {
+              "name": "contact_id",
+              "type": "string"
+            },
+            {
+              "name": "text",
+              "type": "string"
+            },
+            {
+              "name": "intent",
+              "type": "string"
+            },
+            {
+              "name": "slots",
+              "type": "object"
+            },
+            {
+              "name": "state",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "7ef99ac9-7f5a-561e-a8bf-50367b665e6b",
+      "name": "Записать отказ",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH closed AS (\n  UPDATE agent.offers SET status = 'superseded' WHERE conversation_id = $2 AND status = 'open' RETURNING 1)\nINSERT INTO agent.opt_outs (contact_id, request_id) SELECT $1, $3 FROM (SELECT count(*) FROM closed) c\nON CONFLICT (contact_id) DO UPDATE SET request_id = excluded.request_id\nRETURNING contact_id, agent.mark($3, 'opt_out', 'ok', NULL, 'opt_out')::text AS marked",
+        "options": {
+          "queryReplacement": "={{ [$json.contact_id, $json.conversation_id, $json.request_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "08817e40-966e-55d9-adb1-651f0c52b1df",
+      "name": "Попрощаться",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { route: 'opt_out', state: {}, answer: 'Больше не буду вам писать. Если понадобится помощь, напишите сюда: ответит менеджер.' } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Вход": {
+      "main": [
+        [
+          {
+            "node": "Записать отказ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Записать отказ": {
+      "main": [
+        [
+          {
+            "node": "Попрощаться",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

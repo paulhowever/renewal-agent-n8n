@@ -1,0 +1,137 @@
+{
+  "id": "handoff",
+  "name": "80 Передача человеку",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "errorWorkflow": "errors"
+  },
+  "nodes": [
+    {
+      "id": "aca0c98c-63ce-5cac-96f0-f98e91041eb6",
+      "name": "Вход",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "request_id",
+              "type": "string"
+            },
+            {
+              "name": "conversation_id",
+              "type": "string"
+            },
+            {
+              "name": "text",
+              "type": "string"
+            },
+            {
+              "name": "reason",
+              "type": "string"
+            },
+            {
+              "name": "state",
+              "type": "object"
+            },
+            {
+              "name": "history",
+              "type": "array"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c3ad7ab4-f40b-55aa-82db-9a365b639135",
+      "name": "Записка менеджеру",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Записка менеджеру: что случилось, чем закончилось, что сделать. Собирается кодом, без модели.\nconst { reason, text, state, history } = $json;\nconst NOTES = {\n  client_asked: ['Клиент попросил человека', 'Ответить клиенту в чате', 'Передал ваш вопрос менеджеру, он ответит в этом чате.'],\n  not_understood: ['Бот несколько раз не понял клиента', 'Прочитать диалог и ответить', 'Не уверен, что понял вас верно. Передал вопрос менеджеру.'],\n  invalid_model_json: ['Модель вернула неразборчивый ответ', 'Ответить клиенту вручную', 'Не смог разобрать запрос. Передал вопрос менеджеру.'],\n  rule_conflict: ['Подошли две скидки с одинаковым приоритетом', 'Выбрать скидку и прислать расчёт', 'К вашим условиям подходят две скидки, и они не складываются. Менеджер выберет верную и пришлёт расчёт.'],\n  out_of_range: ['Условия вне правил тарифа', 'Предложить индивидуальные условия', 'Для таких условий нужен индивидуальный расчёт. Передал запрос менеджеру.'],\n  no_price: ['Для тарифа нет действующей цены', 'Проверить таблицу цен', 'Не нашёл действующую цену. Передал запрос менеджеру.'],\n  no_right_to_sign: ['У контакта нет права подписи', 'Связаться с тем, кто подписывает договор', 'Продление может подтвердить только сотрудник с правом подписи. Ничего не оформил, передал вопрос менеджеру.'],\n  unknown_client: ['Контакт не найден в CRM', 'Найти клиента или завести нового', 'Не нашёл вашу компанию среди клиентов. Передал вопрос менеджеру.'],\n  crm_unavailable: ['CRM не отвечает на чтение', 'Ответить, когда CRM заработает', 'Сейчас не могу открыть данные вашей подписки. Передал вопрос менеджеру.'],\n  write_result_unknown: ['Неизвестно, записала ли CRM операцию', 'Найти операцию в CRM по ключу и только потом повторять', 'Не могу подтвердить, что операция записана. Менеджер проверит и ответит. Повторно отправлять ничего не нужно.'],\n  calendar_unavailable: ['Календарь не отвечает', 'Согласовать время встречи', 'Сейчас не могу открыть календарь. Менеджер предложит время встречи.'],\n  no_free_slots: ['В календаре нет свободного времени', 'Предложить время вручную', 'Свободного времени в календаре нет. Менеджер предложит варианты.'],\n  crm_rejected: ['CRM отклонила запись: неверные данные или на этот период запись уже есть', 'Найти запись в CRM и сверить условия', 'Записать не получилось. Передал вопрос менеджеру.'],\n  crm_record_differs: ['В CRM уже есть запись на этот период с другими условиями', 'Сверить запись CRM с предложением', 'В CRM уже есть запись с другими условиями. Новую не создавал. Менеджер проверит и ответит.'],\n  opted_out_contact_wrote: ['Написал контакт, который отказался от сообщений бота', 'Ответить лично', 'Вы просили бота не писать, поэтому передал сообщение менеджеру.'],\n};\nconst [why, next_step, answer] = NOTES[reason]\n  ?? ['Модель недоступна: ' + reason, 'Ответить клиенту вручную', 'Сейчас не могу ответить сам. Передал вопрос менеджеру.'];\nconst known = Object.entries(state ?? {}).filter(([k, v]) => v !== null && k !== 'awaiting').map(([k, v]) => `${k}=${v}`).join(', ');\nconst before = (history ?? []).map((h) => `Клиент: ${h.text}`).join(' / ');\nconst summary = [why, before && `Раньше: ${before}`, `Последняя реплика: ${text}`, known && `Известно: ${known}`].filter(Boolean).join('. ');\nreturn [{ json: { ...$json, reason, summary, next_step, answer } }];"
+      }
+    },
+    {
+      "id": "40e32384-0988-5907-bd7f-582a9ecf2767",
+      "name": "Сохранить передачу",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO agent.handoffs (request_id, conversation_id, reason, summary, next_step) VALUES ($1, $2, $3, $4, $5)\nON CONFLICT (request_id) DO NOTHING\nRETURNING agent.mark($1, 'handoff', 'ok', $3, 'handoff')::text AS marked",
+        "options": {
+          "queryReplacement": "={{ [$json.request_id, $json.conversation_id, $json.reason, $json.summary, $json.next_step] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b09c0b51-6025-56b8-9350-3a46c8f21f34",
+      "name": "Ответ клиенту",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { route: 'handoff', reason: $('Записка менеджеру').first().json.reason, answer: $('Записка менеджеру').first().json.answer, state: {} } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Вход": {
+      "main": [
+        [
+          {
+            "node": "Записка менеджеру",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Записка менеджеру": {
+      "main": [
+        [
+          {
+            "node": "Сохранить передачу",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сохранить передачу": {
+      "main": [
+        [
+          {
+            "node": "Ответ клиенту",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "errors",
+  "name": "90 Ошибки",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow"
+  },
+  "nodes": [
+    {
+      "id": "c932421d-d466-5a72-b802-c121d6613deb",
+      "name": "Сценарий упал",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "37149bc6-3c50-50b7-a06b-366be2c53111",
+      "name": "Закрыть событие и позвать человека",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH e AS (SELECT * FROM agent.inbox_events WHERE execution_id = $1 AND status = 'processing'),\nh AS (\n  INSERT INTO agent.handoffs (request_id, conversation_id, reason, summary, next_step)\n  SELECT request_id, conversation_id, 'workflow_error', 'Последняя реплика: ' || text,\n         'Открыть выполнение ' || $1 || ', узел «' || $2 || '», и ответить клиенту' FROM e\n  ON CONFLICT (request_id) DO NOTHING),\nm AS (SELECT agent.mark(request_id, 'error', 'error', left($3, 200), 'handoff') FROM e)\nSELECT e.request_id, agent.finish_event(e.request_id, $1, $4, 'handoff') AS stored, (SELECT count(*) FROM m) AS marks\nFROM e",
+        "options": {
+          "queryReplacement": "={{ [String($json.execution.id), $json.execution.lastNodeExecuted ?? '-', $json.execution.error?.message ?? '-', 'Произошла ошибка, поэтому передал вопрос менеджеру. Повторно отправлять ничего не нужно.'] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      },
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Сценарий упал": {
+      "main": [
+        [
+          {
+            "node": "Закрыть событие и позвать человека",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

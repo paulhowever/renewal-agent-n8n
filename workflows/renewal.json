@@ -1,0 +1,954 @@
+{
+  "id": "renewal",
+  "name": "10 Продление",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "errorWorkflow": "errors"
+  },
+  "nodes": [
+    {
+      "id": "2ae417ef-c2c0-581e-90ce-a61608474dba",
+      "name": "Вход",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "request_id",
+              "type": "string"
+            },
+            {
+              "name": "conversation_id",
+              "type": "string"
+            },
+            {
+              "name": "contact_id",
+              "type": "string"
+            },
+            {
+              "name": "text",
+              "type": "string"
+            },
+            {
+              "name": "intent",
+              "type": "string"
+            },
+            {
+              "name": "slots",
+              "type": "object"
+            },
+            {
+              "name": "state",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "739eaa44-2ca1-587d-a765-66cf48319e7d",
+      "name": "Клиент из CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=http://crm:8000/contacts/{{ $('Вход').first().json.contact_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Request-Id",
+              "value": "={{ $('Вход').first().json.request_id }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "2621bc12-8980-54a7-8af8-c71dc9c4fd8c",
+      "name": "CRM занята?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.statusCode !== 200 && $json.statusCode !== 404 && $runIndex < 2 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bc2466a9-fff1-5bec-97b1-151a2223f93a",
+      "name": "Подождать CRM",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        180
+      ],
+      "parameters": {
+        "amount": 1,
+        "unit": "seconds"
+      },
+      "webhookId": "79de7aac-afb6-5bce-bd93-f1f6b9585aea"
+    },
+    {
+      "id": "c98aab44-9ccf-5beb-830c-853681a28004",
+      "name": "Условия продления",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Разбор слов клиента. Модель может ошибиться, поэтому каждое число и согласие сверяются с текстом.\nconst read = (text) => {\n  const low = text.toLowerCase().replace(/ё/g, 'е').replace(/(\\d)[ \\u00a0](?=\\d{3}(?!\\d))/g, '$1')  // «1 200» — одно число\n    .replace(/(^|\\s)\\+\\s*(?=\\d)/g, '$1плюс ');\n  const words = low.match(/[а-яa-z]+|\\d+/g) ?? [];\n  const has = (...stems) => words.some((w) => stems.some((s) => w.startsWith(s)));\n\n  const FORMS = [[1, /^(один|одного|одно|одна|одну|одной|одному)$/], [2, /^(два|две|двух|двум|двое|двоих|двоим|пара|пару)$/],\n    [3, /^(три|трех|трем|трое|троих|троим)$/], [4, /^(четыре|четырех|четырем|четверо|четверых|четверым)$/],\n    [5, /^(пять|пяти|пятеро|пятерых|пятерым)$/], [6, /^(шесть|шести|шестеро|шестерых|шестерым)$/],\n    [7, /^(семь|семи|семеро|семерых|семерым)$/], [8, /^(восемь|восьми|восьмеро|восьмерых|восьмерым)$/],\n    [9, /^(девять|девяти)$/], [10, /^(десять|десяти|десяток|десятка)$/], [11, /^одиннадцат[ьи]$/], [12, /^двенадцат[ьи]$/],\n    [13, /^тринадцат[ьи]$/], [14, /^четырнадцат[ьи]$/], [15, /^пятнадцат[ьи]$/], [16, /^шестнадцат[ьи]$/],\n    [17, /^семнадцат[ьи]$/], [18, /^восемнадцат[ьи]$/], [19, /^девятнадцат[ьи]$/], [20, /^двадцат[ьи]$/], [30, /^тридцат[ьи]$/],\n    [40, /^сорока?$/], [50, /^пят(ьдесят|идесяти)$/], [60, /^шест(ьдесят|идесяти)$/], [70, /^сем(ьдесят|идесяти)$/],\n    [80, /^вос(емьдесят|ьмидесяти)$/], [90, /^девяност[оа]$/], [100, /^ст[оа]$/], [200, /^дв(ести|ухсот)$/],\n    [300, /^тр(иста|ехсот)$/], [400, /^четыре(ста|хсот)$/], [500, /^пят(ьсот|исот)$/]];\n  const size = (n) => (n >= 100 ? 100 : n >= 20 ? 10 : 1);\n  // Соседние числительные складываются: «двадцать пять» — это 25.\n  const tokens = [];\n  for (const w of words) {\n    const n = /^\\d+$/.test(w) ? Number(w) : FORMS.find(([, rx]) => rx.test(w))?.[0];\n    const last = tokens.at(-1);\n    if (n === undefined) tokens.push({ word: w });\n    else if (last?.spelled && !/^\\d/.test(w) && size(n) < size(last.last)) { last.n += n; last.last = n; }\n    else tokens.push({ n, last: n, spelled: !/^\\d/.test(w) });\n  }\n  // Сроки в месяцах. Число, занятое сроком, числом мест уже не считается.\n  // «2027 год», «уже 2 года», «в этом месяце» — не срок продления.\n  const months = new Set();\n  const named = new Set();  // сроки, названные прямо: «на год», «за полгода»; их можно брать и без модели\n  const PAST = ['уже', 'этого', 'этом', 'прошлый', 'прошлого'];\n  tokens.forEach((t, i) => {\n    const w = t.word ?? '';\n    const before = [tokens[i - 1], tokens[i - 2]].find((x) => x?.n !== undefined);\n    const near = tokens[i - 1]?.n !== undefined || /^(года|лет)$/.test(w) ? before : undefined;\n    const add = (m, start) => {\n      if (PAST.includes(tokens[start - 1]?.word)) return;\n      months.add(m);\n      if (['на', 'за', 'срок', 'сроком'].includes(tokens[start - 1]?.word) || tokens.length <= 3) named.add(m);\n    };\n    const term = (unit, bare) => {\n      if (near && unit === 12 && near.n >= 1900) { near.term = true; near.year = true; return; }\n      if (near) { near.term = true; add(near.n * unit, tokens.indexOf(near)); } else if (bare) add(bare, i);\n    };\n    if (w === 'месяце') return;\n    if (/^мес(?!т)/.test(w)) term(1, /^(месяцев|месяца)$/.test(w) ? 0 : 1);\n    else if (/^квартал/.test(w)) term(3, 3);\n    else if (/^(полгод|полугод)/.test(w)) add(6, i);\n    else if (/^(год|года|лет|годик|годов\\S*)$/.test(w)) {\n      const prev = tokens[i - 1]?.word;\n      if (/^полтор|^полутор/.test(prev ?? '')) add(18, i - 1);\n      else if (prev === 'пол') add(6, i - 1);\n      else term(12, /^(года|лет)$/.test(w) ? 0 : 12);\n    } else if (/^двухлет/.test(w)) add(24, i);\n    else if (/^трехлет/.test(w)) add(36, i);\n  });\n  const numbers = tokens.filter((t) => t.n !== undefined);\n  const spoken = (n) => numbers.some((t) => t.n === n);\n  const seatsSaid = (n) => numbers.some((t) => t.n === n && !t.term);\n\n  // Число мест и срок: ответ модели принимаем, только если клиент это написал. Пропустила модель —\n  // берём из текста, но лишь когда вариант один: «30 человек», «на год».\n  const people = tokens.filter((t, i) => t.n > 0 && !t.term && /^(мест|человек|сотрудник|лиценз|пользовател)/.test(tokens[i + 1]?.word ?? ''));\n  const oneNumber = people.length === 1 && numbers.filter((t) => !t.term).length === 1 && !has('был', 'вместо', 'сейчас');\n  const ground = (slots) => ({\n    seats: slots.seats > 0 && seatsSaid(slots.seats) ? slots.seats : oneNumber ? people[0].n : null,\n    months: slots.months !== null && months.has(slots.months) ? slots.months : months.size === 1 && named.size === 1 ? [...named][0] : null,\n  });\n\n  // Итог, прибавка или убыль — решает ближайшее слово перед числом: «теперь нас 14», «ещё 6», «уволились 3».\n  const TOTAL = ['станет', 'будет', 'всего', 'теперь', 'нас', 'итого', 'до', 'остав', 'остал', 'остан', 'нужно'];\n  const MORE = ['еще', 'плюс', 'добав', 'прибав', 'докуп', 'дополнительн'];\n  const LESS = ['минус', 'убер', 'убав', 'уволи', 'ушл', 'ушел', 'сократ'];\n  const seatsKind = (n) => {\n    const i = tokens.findIndex((t) => t.n === n && !t.term);\n    const word = (k) => tokens[k]?.word ?? '';\n    const after = [word(i + 1), word(i + 2)];\n    if (word(i - 1) === 'на' && after.includes('меньше')) return 'less';\n    if (word(i - 1) === 'на' && (after.includes('больше') || has('увелич'))) return 'more';\n    if (/^(нов|дополнит)/.test(after[0])) return 'more';\n    for (const w of [word(i - 1), word(i - 2), word(i - 3)]) {\n      for (const [kind, stems] of [['less', LESS], ['more', MORE], ['total', TOTAL]]) {\n        if (stems.some((s) => (s.length < 4 ? w === s : w.startsWith(s)))) return kind;\n      }\n    }\n    return 'total';\n  };\n\n  // Согласие: в реплике есть прямое «да» и нет ни одного слова, которое может его менять.\n  // Список закрытый: незнакомое слово означает «переспросить», а не «оформить».\n  const YES = ['да', 'даа', 'ок', 'окей', 'ага', 'угу', 'хорошо', 'давайте', 'конечно', 'верно', 'правильно', 'подходит',\n    'устраивает', 'годится', 'согласен', 'согласна', 'согласны', 'подтверждаю', 'подтверждаем', 'оформляйте', 'оформляем',\n    'оформите', 'оформляй', 'продлевайте', 'продлеваем', 'продлите', 'записывайте', 'запишите', 'записываем', 'бронируйте',\n    'забронируйте', 'беру', 'берем', 'договорились', 'принято', 'ok', 'okay', 'давай'];\n  const CALM = ['все', 'так', 'это', 'эти', 'нас', 'нам', 'меня', 'мне', 'мы', 'я', 'на', 'за', 'и', 'с', 'в', 'по', 'этих',\n    'таких', 'условиях', 'условия', 'условиями', 'цена', 'цену', 'ценой', 'новая', 'новую', 'новой', 'новые', 'сумма', 'сумму',\n    'суммой', 'расчет', 'расчетом', 'предложение', 'предложением', 'продление', 'подписка', 'подписку', 'встреча', 'встречу',\n    'время', 'тогда', 'пожалуйста', 'спасибо', 'благодарю', 'отлично', 'супер', 'понятно', 'ясно', 'готовы', 'готов',\n    'готова', 'полностью', 'точно', 'добрый', 'день', 'здравствуйте', 'привет', 'мест', 'места', 'место', 'человек',\n    'лицензий', 'лицензии', 'лицензия', 'тариф', 'можно', 'оформлять', 'ну', 'что', 'же',\n    'месяц', 'месяца', 'месяцев', 'мес', 'год', 'года', 'лет', 'полгода', 'квартал'];\n  const near1 = (x, y) => {  // «афармляйте» пишут на слух, поэтому о и а равны; плюс одна опечатка в длинном слове\n    const [a, b] = [x, y].map((w) => w.replace(/о/g, 'а'));\n    if (a === b) return true;\n    if (a.startsWith('не') !== b.startsWith('не')) return false;\n    if (a.length < 7 || Math.abs(a.length - b.length) > 1) return false;\n    let i = 0;\n    while (i < a.length && a[i] === b[i]) i++;\n    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1);\n  };\n  // known — числа и срок, на которые клиент уже смотрит: повторить их можно, назвать другие — нет.\n  const clearYes = (known = { numbers: [], months: null }) => {\n    if (text.includes('?')) return false;\n    const said = read(low.replace(/вопросов (больше )?нет|нет вопросов|без изменений/g, ''));\n    const plain = said.tokens.filter((t) => t.word).map((t) => t.word);\n    const yes = plain.filter((w) => YES.some((y) => near1(w, y)));\n    // «Хорошо, спасибо, понятно» — вежливость, а «сумма за год, да» — вопрос без знака.\n    if (yes.every((w) => w === 'хорошо') && plain.some((w) => ['спасибо', 'понятно', 'ясно'].includes(w))) return false;\n    if (yes.length === 1 && yes[0] === 'да' && plain.length > 2 && plain.at(-1) === 'да') return false;\n    return yes.length > 0\n      && plain.every((w) => [...YES, ...CALM].some((y) => near1(w, y)))\n      && said.termsAre(known.months)\n      && said.tokens.every((t) => t.n === undefined || (t.term && !t.year) || known.numbers.includes(t.n));\n  };\n  const termsAre = (m) => [...months].every((x) => x === m);\n  return { low, words, tokens, termsAre, has, spoken, ground, seatsKind, clearYes };\n};\n// Собирает условия продления и решает следующий шаг: спросить, посчитать, записать или закрыть.\nconst { text, intent, slots, state } = $('Вход').first().json;\nconst client = $json.body;\nconst { low, ground, seatsKind, clearYes } = read(text);\nconst out = (step, extra = {}) => [{ json: { step, client, state, ...extra } }];\n\nif ($json.statusCode === 404) return out('handoff', { reason: 'unknown_client' });\nif ($json.statusCode !== 200) return out('handoff', { reason: 'crm_unavailable' });\n\n// Название тарифа, а не обычное слово: «наш бизнес вырос» тариф не меняет.\nconst NAMES = { start: 'старт', team: 'команд', business: 'бизнес' };\nconst planSaid = (stem) => new RegExp(`(тариф[а-я]*|план[а-я]*|(^|\\\\s)(на|в|с)|«|\"|—) *[«\"]?${stem}|^${stem}[а-я]*([,.—]|$)`).test(low)\n  || new RegExp(`[^.!?\\\\s]\\\\s+${stem[0].toUpperCase()}${stem.slice(1)}`).test(text);\n\n// Модель называет число, а итог это или прибавка, решают слова рядом. Убыль не считаем: «минус 2» от чего? Спросим.\nconst { seats: named, months } = ground(slots);\nconst kind = named === null ? null : seatsKind(named);\nconst waiting = state.awaiting === 'renewal_consent';\nlet seats = null;\nif (kind === 'total') seats = named;\nelse if (kind === 'more') seats = client.seats + named;\n// Пока ждём согласия, «без изменений» относится к предложению, а не к текущей подписке.\nelse if (!waiting && /столько же|без изменений|как есть|как сейчас|(^|[^а-я])то же/.test(low)) seats = client.seats;\nconst plan = NAMES[slots.plan] && planSaid(NAMES[slots.plan]) ? slots.plan : null;\n\nconst next = {\n  seats: seats ?? state.seats ?? null,\n  months: months ?? state.months ?? null,\n  plan_code: plan ?? state.plan_code ?? client.plan_code,\n};\nconst changed = (seats !== null && seats !== state.seats) || (months !== null && months !== state.months)\n  || (plan !== null && plan !== (state.plan_code ?? client.plan_code));\n\n// Третий раз подряд один и тот же вопрос не задаём: зовём человека.\nconst again = (step, extra, to) => {\n  const tries = changed ? 1 : (state.tries ?? 0) + 1;\n  return tries > 2 ? out('handoff', { reason: 'not_understood' }) : out(step, { ...extra, state: { ...to, tries } });\n};\n\n// «Нет, давайте 12 мест» — встречное предложение, а «20 мест не нужно» — отказ.\nconst refused = intent === 'decline' && (!changed || /не (надо|нужн)|передума|отказ/.test(low));\nif (waiting && !changed) {\n  if (refused) return out('decline', next);\n  // Согласие требует двух ключей: так поняла модель и так прямо сказал клиент.\n  const known = { numbers: [state.seats], months: state.months };\n  if (['confirm', 'renewal'].includes(intent) && clearYes(known)) {\n    // После предложения клиент видел итог на других условиях: показываем ещё раз, на что он соглашается.\n    return state.compared ? out('quote', next) : out('confirm', next);\n  }\n  return again('ask_consent', next, state);\n}\nif (refused) return out('decline', next);\n\nconst missing = next.seats === null ? 'seats' : next.months === null ? 'months' : null;\nif (missing) return again('ask', { ...next, missing }, { awaiting: 'renewal_terms', ...next });\nreturn out('quote', next);"
+      }
+    },
+    {
+      "id": "1f5ba597-97f9-5fee-b958-82491ed71b51",
+      "name": "Следующий шаг",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "quote",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "quote",
+                    "leftValue": "={{ ['ask', 'ask_consent', 'decline'].includes($json.step) ? 'talk' : $json.step }}",
+                    "rightValue": "quote",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "confirm",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "confirm",
+                    "leftValue": "={{ ['ask', 'ask_consent', 'decline'].includes($json.step) ? 'talk' : $json.step }}",
+                    "rightValue": "confirm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "talk",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "talk",
+                    "leftValue": "={{ ['ask', 'ask_consent', 'decline'].includes($json.step) ? 'talk' : $json.step }}",
+                    "rightValue": "talk",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "outputKey": "handoff",
+              "renameOutput": true,
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "handoff",
+                    "leftValue": "={{ ['ask', 'ask_consent', 'decline'].includes($json.step) ? 'talk' : $json.step }}",
+                    "rightValue": "handoff",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "09b0b5b5-28b6-53e7-b7d4-0b7efb7897ac",
+      "name": "Цена и скидка",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1100,
+        -180
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT q.*, p.title AS plan_title, agent.mark($4, 'price', q.status, NULL, 'renewal')::text AS marked\nFROM agent.quote($1, $2::int, $3::int) q LEFT JOIN agent.plans p ON p.plan_code = $1",
+        "options": {
+          "queryReplacement": "={{ [$('Условия продления').first().json.plan_code, $('Условия продления').first().json.seats, $('Условия продления').first().json.months, $('Вход').first().json.request_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "07ff45c8-b7ec-5002-8f73-cbbc57fa88ed",
+      "name": "Цена одна?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.status === 'ok' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e1bf420f-e6cb-5d31-bdac-c183fb95eccc",
+      "name": "Сохранить предложение",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1540,
+        -180
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH old AS (\n  UPDATE agent.offers SET status = 'superseded' WHERE conversation_id = $1 AND status = 'open' RETURNING 1),\nflushed AS (SELECT count(*) AS n FROM old)\nINSERT INTO agent.offers (offer_id, conversation_id, account_id, plan_code, seats, months, price_version_id,\n                          rule_code, total, request_id)\nSELECT 'offer-' || $9, $1, $2, $3, $4::int, $5::int, $6::bigint, $7, $8::numeric, $9 FROM flushed\nON CONFLICT (offer_id) DO UPDATE SET status = 'open', total = excluded.total,\n  price_version_id = excluded.price_version_id\nRETURNING offer_id, total",
+        "options": {
+          "queryReplacement": "={{ [$('Вход').first().json.conversation_id, $('Условия продления').first().json.client.account_id, $('Условия продления').first().json.plan_code, $('Условия продления').first().json.seats, $('Условия продления').first().json.months, $json.price_version_id, $json.rule_code, $json.total, $('Вход').first().json.request_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "99f8ebd9-33cf-57d0-adf5-5e7694caaf79",
+      "name": "Показать расчёт",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -180
+      ],
+      "parameters": {
+        "jsCode": "// Сумма приходит из PostgreSQL строкой; форматируем строку, не превращая деньги в число с плавающей точкой.\nconst rub = (s) => {\n  const [whole, cents = ''] = String(s).split('.');\n  return `${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ')},${cents.padEnd(2, '0').slice(0, 2)} ₽`;\n};\nconst seatsWord = (n) => {\n  const d = n % 10, h = n % 100;\n  return d === 1 && h !== 11 ? 'место' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'места' : 'мест';\n};\nconst q = $('Цена и скидка').first().json;\nconst t = $('Условия продления').first().json;\nconst offer = $json;\nconst sum = `${rub(q.seat_month)} × ${t.seats} × ${t.months} = ${rub(q.gross)}`;\nconst discount = Number(q.discount_percent) > 0\n  ? ` Скидка ${Number(q.discount_percent)} % (${q.rule_title}): −${rub(q.discount_amount)}.` : '';\nconst seen = $('Предложение ещё действует?').isExecuted ? $('Предложение ещё действует?').first().json : null;\nconst changed = !seen ? '' : seen.status === 'open' && !seen.unseen ? 'Цена изменилась, прежний расчёт не действует. '\n  : 'Показываю расчёт ещё раз, прежний уже не действует. ';\nconst answer = `${changed}Тариф «${q.plan_title}», ${t.seats} ${seatsWord(t.seats)}, ${t.months} мес.: ${sum}.${discount}`\n  + ` Итого ${rub(offer.total)}. Оформляем продление?`;\nreturn [{ json: { answer, route: 'renewal', state: { awaiting: 'renewal_consent', seats: t.seats, months: t.months,\n  plan_code: t.plan_code, offer_id: offer.offer_id } } }];"
+      }
+    },
+    {
+      "id": "616436f3-1584-57b1-a3c0-046359bfba99",
+      "name": "Цена спорная",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { route: 'handoff', reason: $json.status, state: $('Условия продления').first().json.state } }];"
+      }
+    },
+    {
+      "id": "d2164494-e931-5293-b099-de6cf519c6d2",
+      "name": "Есть право подписи?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.client.can_sign === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c37de6e4-4338-5515-b8e4-2a69993d71a7",
+      "name": "Нет права подписи",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        360
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { route: 'handoff', reason: 'no_right_to_sign', state: $json.state } }];"
+      }
+    },
+    {
+      "id": "33263445-bac8-5cb2-963f-3ffc56228a8c",
+      "name": "Предложение ещё действует?",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        180
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Только то предложение, которое клиент видел на момент ответа, а не последнее в разговоре.\nSELECT o.offer_id, o.account_id, o.plan_code, o.seats, o.months, o.total, o.status,\n       (o.status = 'accepted' OR (o.status = 'open' AND shown.before AND q.status = 'ok' AND q.total = o.total AND q.price_version_id = o.price_version_id)) AS fresh,\n       o.offer_id IS NOT NULL AND shown.before IS NOT TRUE AS unseen,\n       agent.mark($2, 'consent_check', 'ok', NULL, 'renewal')::text AS marked\nFROM (SELECT 1) one\nLEFT JOIN agent.offers o ON o.offer_id = $3 AND o.conversation_id = $1\nLEFT JOIN LATERAL agent.quote(o.plan_code, o.seats, o.months) q ON true\n-- «Да», полученное до ответа с этим расчётом, относится к чему-то другому.\nLEFT JOIN LATERAL (SELECT i.answered_at <= yes.received_at AS before FROM agent.inbox_events i, agent.inbox_events yes\n                   WHERE i.request_id = o.request_id AND yes.request_id = $2) shown ON true",
+        "options": {
+          "queryReplacement": "={{ [$('Вход').first().json.conversation_id, $('Вход').first().json.request_id, $json.state.offer_id ?? ''] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "66c3b220-bdae-593b-a686-a2721a42b189",
+      "name": "Цена та же?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1540,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.fresh === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "547f5ea0-0e3e-5407-9005-9f16e8f5b8ac",
+      "name": "Записать продление",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        180
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "write-once"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $('Вход').first().json.request_id }}",
+            "kind": "={{ 'renewal' }}",
+            "operation_id": "={{ 'renewal:' + $json.account_id + ':' + $('Условия продления').first().json.client.paid_until }}",
+            "url": "={{ 'http://crm:8000/renewals' }}",
+            "payload": "={{ ({ account_id: $json.account_id, plan_code: $json.plan_code, seats: $json.seats, months: $json.months, total: $json.total }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "598ad984-4b6a-567b-9045-3c91b6d61178",
+      "name": "Ответ по записи CRM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        180
+      ],
+      "parameters": {
+        "jsCode": "// Сумма приходит из PostgreSQL строкой; форматируем строку, не превращая деньги в число с плавающей точкой.\nconst rub = (s) => {\n  const [whole, cents = ''] = String(s).split('.');\n  return `${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ')},${cents.padEnd(2, '0').slice(0, 2)} ₽`;\n};\nconst seatsWord = (n) => {\n  const d = n % 10, h = n % 100;\n  return d === 1 && h !== 11 ? 'место' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'места' : 'мест';\n};\n// «Продлили» пишем только по записи из CRM, которая совпала с предложением клиента.\nconst offer = $('Предложение ещё действует?').first().json;\nconst { status, record } = $json;\nconst same = status === 'confirmed' && record.account_id === offer.account_id && record.plan_code === offer.plan_code\n  && record.seats === offer.seats && record.months === offer.months && record.total === offer.total;\nif (!same) {\n  const reason = status === 'confirmed' ? 'crm_record_differs' : status === 'rejected' ? 'crm_rejected' : 'write_result_unknown';\n  return [{ json: { route: 'handoff', reason, state: {} } }];\n}\nreturn [{ json: { route: 'renewal', state: {}, answer: `Продлили: ${record.seats} ${seatsWord(record.seats)} на ${record.months} мес., `\n  + `${rub(record.total)}. Номер в CRM: ${record.renewal_id}.` } }];"
+      }
+    },
+    {
+      "id": "179cb558-ba58-5301-8188-28a95c1e50b5",
+      "name": "Продление записано?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        180
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.route === 'renewal' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dad01abe-2122-57bd-a89a-14a2b5986ac2",
+      "name": "Принять предложение",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2420,
+        180
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE agent.offers SET status = $2 WHERE offer_id = $1 AND status = 'open' RETURNING offer_id",
+        "options": {
+          "queryReplacement": "={{ [$('Предложение ещё действует?').first().json.offer_id, 'accepted'] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "78cdbeb3-75a7-5e51-8120-e334d222f46d",
+      "name": "Готовый ответ",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        180
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: $('Ответ по записи CRM').first().json }];"
+      }
+    },
+    {
+      "id": "8c083fec-c524-5410-b084-eea6a7cf358d",
+      "name": "Клиент отказался?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        540
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.step === 'decline' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "9e4b64b5-38d3-55c0-ab30-36c81c808063",
+      "name": "Снять предложение",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1320,
+        540
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE agent.offers SET status = $2 WHERE offer_id = $1 AND status = 'open' RETURNING offer_id",
+        "options": {
+          "queryReplacement": "={{ [$json.state.offer_id ?? '', 'superseded'] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "32f72e6a-d97c-5f61-bfb7-fc7dc55988d6",
+      "name": "Вернуть условия",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        540
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: $('Условия продления').first().json }];"
+      }
+    },
+    {
+      "id": "8ae01e1a-4269-56db-b639-ed1d49d0a7b8",
+      "name": "Ответ без записи",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        540
+      ],
+      "parameters": {
+        "jsCode": "// Сумма приходит из PostgreSQL строкой; форматируем строку, не превращая деньги в число с плавающей точкой.\nconst rub = (s) => {\n  const [whole, cents = ''] = String(s).split('.');\n  return `${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ')},${cents.padEnd(2, '0').slice(0, 2)} ₽`;\n};\nconst seatsWord = (n) => {\n  const d = n % 10, h = n % 100;\n  return d === 1 && h !== 11 ? 'место' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'места' : 'мест';\n};\n// Ответы без записи: уточнить, переспросить согласие, закрыть предложение.\nconst t = $('Условия продления').first().json;\nconst now = t.client.seats;\nconst answers = {\n  ask: t.missing === 'seats'\n    ? `Сейчас у вас ${now} ${seatsWord(now)}. На сколько мест продлеваем?`\n    : 'На какой срок продлеваем: 1, 3, 6, 12 или 24 месяца?',\n  ask_consent: 'Пока ничего не оформил. Если условия подходят, напишите «Подтверждаю». Если нужно изменить число мест или срок, напишите новые.',\n  decline: 'Хорошо, продление не оформляю. Если передумаете, напишите число мест и срок.',\n};\nreturn [{ json: { answer: answers[t.step], route: 'renewal', state: t.step === 'decline' ? {} : t.state } }];"
+      }
+    },
+    {
+      "id": "911c2343-0221-592a-82e3-77766c57e788",
+      "name": "Передать человеку",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        720
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { route: 'handoff', reason: $json.reason, state: $json.state } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Вход": {
+      "main": [
+        [
+          {
+            "node": "Клиент из CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Клиент из CRM": {
+      "main": [
+        [
+          {
+            "node": "CRM занята?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CRM занята?": {
+      "main": [
+        [
+          {
+            "node": "Подождать CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Условия продления",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подождать CRM": {
+      "main": [
+        [
+          {
+            "node": "Клиент из CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Условия продления": {
+      "main": [
+        [
+          {
+            "node": "Следующий шаг",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Следующий шаг": {
+      "main": [
+        [
+          {
+            "node": "Цена и скидка",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Есть право подписи?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Клиент отказался?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Передать человеку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Цена и скидка": {
+      "main": [
+        [
+          {
+            "node": "Цена одна?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Цена одна?": {
+      "main": [
+        [
+          {
+            "node": "Сохранить предложение",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Цена спорная",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сохранить предложение": {
+      "main": [
+        [
+          {
+            "node": "Показать расчёт",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Есть право подписи?": {
+      "main": [
+        [
+          {
+            "node": "Предложение ещё действует?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Нет права подписи",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Предложение ещё действует?": {
+      "main": [
+        [
+          {
+            "node": "Цена та же?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Цена та же?": {
+      "main": [
+        [
+          {
+            "node": "Записать продление",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Цена и скидка",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Записать продление": {
+      "main": [
+        [
+          {
+            "node": "Ответ по записи CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ответ по записи CRM": {
+      "main": [
+        [
+          {
+            "node": "Продление записано?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Продление записано?": {
+      "main": [
+        [
+          {
+            "node": "Принять предложение",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Готовый ответ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Принять предложение": {
+      "main": [
+        [
+          {
+            "node": "Готовый ответ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Клиент отказался?": {
+      "main": [
+        [
+          {
+            "node": "Снять предложение",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Вернуть условия",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Снять предложение": {
+      "main": [
+        [
+          {
+            "node": "Вернуть условия",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Вернуть условия": {
+      "main": [
+        [
+          {
+            "node": "Ответ без записи",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

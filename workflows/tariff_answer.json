@@ -1,0 +1,116 @@
+{
+  "id": "tariff_answer",
+  "name": "11 Ответ о тарифе",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Moscow",
+    "errorWorkflow": "errors"
+  },
+  "nodes": [
+    {
+      "id": "74a7aba5-432b-59d9-9f4d-3a797e0517fc",
+      "name": "Вход",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "request_id",
+              "type": "string"
+            },
+            {
+              "name": "conversation_id",
+              "type": "string"
+            },
+            {
+              "name": "contact_id",
+              "type": "string"
+            },
+            {
+              "name": "text",
+              "type": "string"
+            },
+            {
+              "name": "intent",
+              "type": "string"
+            },
+            {
+              "name": "slots",
+              "type": "object"
+            },
+            {
+              "name": "state",
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6dc4bffa-67ed-50b7-84c3-b6a5445361c1",
+      "name": "Тарифы и цены",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT (SELECT json_agg(json_build_object('plan_code', p.plan_code, 'title', p.title, 'description', p.description,\n                                          'seat_month', v.seat_month::text) ORDER BY v.seat_month)\n        FROM agent.plans p JOIN agent.price_versions v ON v.plan_code = p.plan_code AND v.valid_to IS NULL) AS plans,\n       (SELECT json_build_object('status', q.status, 'total', q.total::text, 'rule_title', q.rule_title,\n                                 'discount_percent', q.discount_percent::text)\n        FROM agent.quote($1, $2::int, $3::int) q\n        WHERE $1::text IS NOT NULL AND $2::int IS NOT NULL AND $3::int IS NOT NULL) AS quote,\n       agent.mark($4, 'price', 'ok', NULL, 'tariff_answer')::text AS marked",
+        "options": {
+          "queryReplacement": "={{ [$json.slots.plan, $json.slots.seats, $json.slots.months, $json.request_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "agent-db",
+          "name": "Agent PostgreSQL"
+        }
+      }
+    },
+    {
+      "id": "a364c71c-9e03-5854-aea7-16cbe350f4a6",
+      "name": "Ответ о тарифе",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Сумма приходит из PostgreSQL строкой; форматируем строку, не превращая деньги в число с плавающей точкой.\nconst rub = (s) => {\n  const [whole, cents = ''] = String(s).split('.');\n  return `${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ')},${cents.padEnd(2, '0').slice(0, 2)} ₽`;\n};\nconst seatsWord = (n) => {\n  const d = n % 10, h = n % 100;\n  return d === 1 && h !== 11 ? 'место' : d >= 2 && d <= 4 && (h < 12 || h > 14) ? 'места' : 'мест';\n};\n// Ответ о тарифе: цены из PostgreSQL, состояние разговора не трогаем — вопрос мог прозвучать посреди продления.\nconst { plans, quote } = $json;\nconst { state, slots } = $('Вход').first().json;\nconst say = (answer) => [{ json: { route: 'tariff_answer', state, answer } }];\n\nif (quote && quote.status !== 'ok') return [{ json: { route: 'handoff', reason: quote.status, state } }];\nconst plan = plans.find((p) => p.plan_code === slots.plan);\nif (quote) {\n  const discount = Number(quote.discount_percent) > 0 ? ` со скидкой ${Number(quote.discount_percent)} % (${quote.rule_title})` : '';\n  const other = [['plan_code', slots.plan], ['seats', slots.seats], ['months', slots.months]].some(([k, v]) => state[k] !== v);\n  if (state.awaiting === 'renewal_consent' && other) state.compared = true;\n  return say(`Тариф «${plan.title}», ${slots.seats} ${seatsWord(slots.seats)}, ${slots.months} мес.: ${rub(quote.total)}${discount}.`);\n}\nconst line = (p) => `«${p.title}» — ${rub(p.seat_month)} за место в месяц. ${p.description}.`;\nreturn say(plan ? line(plan) : plans.map(line).join('\\n'));"
+      }
+    }
+  ],
+  "connections": {
+    "Вход": {
+      "main": [
+        [
+          {
+            "node": "Тарифы и цены",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Тарифы и цены": {
+      "main": [
+        [
+          {
+            "node": "Ответ о тарифе",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,308 @@
+"""Правила, которые решают вместо модели: проверка JSON, маршрут, условия, согласие."""
+import json
+
+import pytest
+
+from tests.js import run
+
+EMPTY = {"seats": None, "months": None, "plan": None, "company": None,
+         "contact": None, "date": None, "time": None, "timezone": None}
+CLIENT = {"contact_id": "contact-romashka", "account_id": "acc-romashka", "company": "Ромашка-Логистика",
+          "plan_code": "team", "seats": 8, "can_sign": True, "paid_until": "2027-01-31"}
+
+
+def reply(content):
+    return {"statusCode": 200, "body": {"model": "stub", "choices": [{"message": {"content": content}}]}}
+
+
+def test_valid_reply_is_parsed():
+    got = run("check_reply.js", reply(json.dumps({"intent": "renewal", **EMPTY, "seats": 14, "months": 12})))
+    assert got["valid"] is True
+    assert (got["intent"], got["slots"]["seats"], got["slots"]["months"]) == ("renewal", 14, 12)
+
+
+@pytest.mark.parametrize("content", [
+    '{"intent": "renewal", "seats": 14', "Конечно! Сейчас посчитаю.", '{"intent": "sell_everything"}',
+    json.dumps({"intent": "renewal", **EMPTY, "seats": "много"}),
+    json.dumps({"intent": "renewal", **EMPTY, "seats": 14.5}), "null", ""])
+def test_broken_reply_never_reaches_the_rules(content):
+    got = run("check_reply.js", reply(content))
+    assert (got["valid"], got["error_code"]) == (False, "invalid_model_json")
+
+
+def test_model_http_error_is_not_a_json_error():
+    got = run("check_reply.js", {"statusCode": 429, "body": {"error": "busy"}})
+    assert (got["valid"], got["error_code"]) == (False, "model_http_429")
+
+
+def route(intent, state=None, opted_out=False, valid=True):
+    return run("choose_route.js", {"valid": valid, "error_code": None if valid else "invalid_model_json",
+                                   "intent": intent, "slots": EMPTY},
+               {"Прочитать разговор": {"state": state or {}, "opted_out": opted_out}})
+
+
+@pytest.mark.parametrize("intent,state,want", [
+    ("renewal", {}, "renewal"), ("tariff", {}, "tariff_answer"), ("new_lead", {}, "new_lead"),
+    ("meeting", {}, "meeting"), ("human", {}, "handoff"), ("opt_out", {}, "opt_out"),
+    ("confirm", {"awaiting": "renewal_consent"}, "renewal"),
+    ("confirm", {"awaiting": "meeting_consent"}, "meeting"),
+    ("other", {"awaiting": "renewal_terms"}, "renewal"),
+    ("opt_out", {"awaiting": "renewal_consent"}, "opt_out"),
+    ("other", {}, "clarify"), ("confirm", {}, "clarify"), ("other", {"unclear": 1}, "handoff")])
+def test_route(intent, state, want):
+    assert route(intent, state)["route"] == want
+
+
+def test_broken_model_and_opted_out_contact_go_to_a_person():
+    assert route(None, valid=False)["reason"] == "invalid_model_json"
+    assert route("renewal", opted_out=True)["reason"] == "opted_out_contact_wrote"
+
+
+def terms(text, intent="renewal", state=None, **slots):
+    return run("renewal_terms.js", {"statusCode": 200, "body": CLIENT},
+               {"Вход": {"text": text, "intent": intent, "slots": EMPTY | slots, "state": state or {}}})
+
+
+def test_full_question_is_ready_for_a_quote():
+    got = terms("Нас было 8, станет 14. Сколько будет стоить продление на год?", seats=14, months=12)
+    assert (got["step"], got["seats"], got["months"], got["plan_code"]) == ("quote", 14, 12, "team")
+
+
+def test_missing_term_is_asked_and_the_known_part_is_kept():
+    got = terms("Нас станет 14, сколько продление?", seats=14)
+    assert (got["step"], got["missing"], got["state"]["seats"]) == ("ask", "months", 14)
+    got = terms("на год", "other", got["state"], months=12)
+    assert (got["step"], got["seats"], got["months"]) == ("quote", 14, 12)
+
+
+def test_added_seats_are_summed_by_code():
+    got = terms("Добавим ещё 6 мест, продлите на год", seats=6, months=12)
+    assert (got["step"], got["seats"]) == ("quote", 14)
+
+
+@pytest.mark.parametrize("text", ["Нас станет четырнадцать, на год", "14 чел, год"])
+def test_numbers_in_words_and_digits_are_grounded(text):
+    assert terms(text, seats=14, months=12)["step"] == "quote"
+
+
+def test_a_number_the_client_never_said_is_asked_again():
+    got = terms("Хотим продлить на год", seats=20, months=12)
+    assert (got["step"], got["missing"]) == ("ask", "seats")
+
+
+CONSENT = {"awaiting": "renewal_consent", "seats": 14, "months": 12, "offer_id": "offer-1"}
+
+
+@pytest.mark.parametrize("text", ["Да, оформляйте", "да", "Подтверждаю", "ок, согласны", "Хорошо, продлевайте"])
+def test_clear_consent(text):
+    assert terms(text, "confirm", CONSENT)["step"] == "confirm"
+
+
+@pytest.mark.parametrize("text", ["Мы подумаем", "Да нет, наверное", "А скидка точно действует?", "Не оформляйте",
+                                  "Согласую с директором и вернусь", "да, но позже",
+                                  "Около недели займёт", "Данные пришлю завтра"])
+def test_no_write_without_clear_consent_even_if_the_model_says_confirm(text):
+    assert terms(text, "confirm", CONSENT)["step"] == "ask_consent"
+
+
+def test_consent_with_new_numbers_is_a_new_quote():
+    got = terms("Да, но давайте 12 мест", "confirm", CONSENT, seats=12)
+    assert (got["step"], got["seats"]) == ("quote", 12)
+
+
+def test_decline_closes_the_offer():
+    assert terms("Нет, не надо", "decline", CONSENT)["step"] == "decline"
+
+
+@pytest.mark.parametrize("seats", [6, 7, 12, 24])
+def test_a_number_of_seats_is_never_taken_as_months(seats):
+    got = terms(f"Хотим продлить {seats} мест", seats=seats, months=seats)
+    assert (got["step"], got["missing"], got["seats"]) == ("ask", "months", seats)
+
+
+@pytest.mark.parametrize("text,months", [("14 мест на 6 мес.", 6), ("14 мест, 24 месяца", 24), ("14 мест на шесть месяцев", 6),
+                                         ("14 мест на два года", 24), ("14 мест на полгода", 6), ("14 мест на квартал", 3),
+                                         ("14 мест на месяц", 1), ("14 мест на 2 года", 24), ("14 мест на годик", 12)])
+def test_terms_said_in_different_words(text, months):
+    got = terms(text, seats=14, months=months)
+    assert (got["step"], got["months"]) == ("quote", months)
+
+
+# ---------- найдено независимой проверкой 25.12.2026, до заморозки ----------
+@pytest.mark.parametrize("text", [
+    "Давайте обсудим продление на следующей неделе", "Хорошо, посоветуюсь с директором", "Да, если дадите скидку 20 %",
+    "Да, оформляйте, если скидка будет 20 процентов", "Да, дорого. Посоветуемся", "Хорошо, пришлите договор на продление",
+    "Несогласны", "Да, оформляйте?", "Согласно договору да"])
+@pytest.mark.parametrize("intent", ["confirm", "renewal"])
+def test_yes_with_a_condition_is_not_consent(text, intent):
+    assert terms(text, intent, CONSENT)["step"] == "ask_consent"
+
+
+@pytest.mark.parametrize("text", [
+    "Оформите, пожалуйста", "Верно, оформите", "Беру", "Угу", "Конечно, вопросов нет, оформляйте", "Да, 14 мест на год",
+    "Понятно. Да, продление подтверждаю, оформляйте", "Хорошо, новую цену подтверждаю", "да, подтвержаю", "Всё верно, спасибо"])
+def test_plain_consent_in_other_words(text):
+    assert terms(text, "confirm", CONSENT)["step"] == "confirm"
+
+
+@pytest.mark.parametrize("text,slots", [
+    ("Да, оформляйте на три года", {"months": 36}), ("Да, оформляйте на 3 года", {"months": 12}),
+    ("Да, оформляйте на полтора года", {"months": 12}), ("Да, оформляйте на пару лет", {}),
+    ("Да, оформляйте, только уберите два места", {"seats": 12}), ("Да, 15 мест", {}), ("Да, на 14 месяцев", {}), ("Да, на полгода", {})])
+def test_yes_with_other_terms_never_confirms_the_old_offer(text, slots):
+    assert terms(text, "confirm", CONSENT, **slots)["step"] in ("ask_consent", "quote")
+
+
+@pytest.mark.parametrize("text,seats,months", [
+    ("Продлите на год, нас будет двести человек", 200, 12), ("Продлите на год для трёх сотрудников", 3, 12),
+    ("Продлите на год для восьми сотрудников", 8, 12), ("Продлите на год, две лицензии", 2, 12),
+    ("Продлите на год, нас 1 200", 1200, 12), ("Продлите 9 мест на пол года", 9, 6), ("25 мест на три года", 25, 36),
+    ("двадцать пять мест на полтора года", 25, 18), ("Десять мест, один год", 10, 12), ("4 места на следующий год", 4, 12)])
+def test_numbers_people_really_write(text, seats, months):
+    got = terms(text, seats=seats, months=months)
+    assert (got["step"], got["seats"], got["months"]) == ("quote", seats, months)
+
+
+def test_the_number_of_months_is_never_taken_as_seats():
+    got = terms("Хотим продлить на 12 месяцев", seats=12, months=12)
+    assert (got["step"], got["missing"]) == ("ask", "seats")
+
+
+def test_the_same_question_is_not_asked_forever():
+    state = {}
+    for _ in range(2):
+        got = terms("ммм", "renewal", state)
+        assert got["step"] == "ask"
+        state = got["state"]
+    assert (terms("ммм", "renewal", state)["step"], terms("ммм", "renewal", state)["reason"]) == ("handoff", "not_understood")
+
+
+# ---------- найдено на dev-диалогах с моделью 26.12.2026 ----------
+def test_total_seats_are_the_total():
+    got = terms("Продлите 14 мест на год", seats=14, months=12)
+    assert (got["step"], got["seats"]) == ("quote", 14)
+
+
+@pytest.mark.parametrize("text,n", [("Добавим ещё 6 мест и продлим на год. Сколько?", 6), ("Нужно ещё 4 места и продлить на год", 4),
+                                    ("Плюс 5 мест к нынешним, продление на год", 5), ("К текущим местам добавьте 10, продлеваем на год", 10)])
+def test_added_seats_written_as_the_total_are_still_an_addition(text, n):
+    got = terms(text, seats=n, months=12)
+    assert (got["step"], got["seats"]) == ("quote", 8 + n)
+
+
+def test_one_more_question_word_is_not_an_addition():
+    got = terms("И ещё вопрос: сколько стоят 14 мест на год?", seats=14, months=12)
+    assert (got["step"], got["seats"]) == ("quote", 14)
+
+
+@pytest.mark.parametrize("text", ["да афармляйте", "да, подтвержаю", "сагласен"])
+def test_consent_with_typical_misspelling(text):
+    assert terms(text, "confirm", CONSENT)["step"] == "confirm"
+
+
+@pytest.mark.parametrize("text", ["неоформляйте", "да неафармляйте", "несогласен"])
+def test_misspelled_refusal_is_not_consent(text):
+    assert terms(text, "confirm", CONSENT)["step"] == "ask_consent"
+
+
+def understood(text, intent="renewal", state=None, **slots):
+    return run("ground.js", {}, {"Вход": {"text": text}, "Проверить ответ модели": {"valid": True, "intent": intent, "slots": EMPTY | slots},
+                                 "Прочитать разговор": {"state": state or {}}})
+
+
+@pytest.mark.parametrize("text,seats", [("Штат вырос до 30 человек, хотим продлить подписку на год", 30),
+                                        ("Нам нужно продление на 12 месяцев, 1000 сотрудников", 1000)])
+def test_the_only_number_of_people_is_found_when_the_model_missed_it(text, seats):
+    got = understood(text)["slots"]
+    assert (got["seats"], got["months"]) == (seats, 12)
+
+
+def test_old_number_of_people_is_not_the_new_one():
+    assert understood("Было 8 человек, станет больше. Продлите на год")["slots"]["seats"] is None
+
+
+def test_numbers_the_client_did_not_say_never_reach_a_price_answer():
+    got = understood("Сколько стоит «Старт»?", "tariff", seats=14, months=12, plan="start")["slots"]
+    assert (got["seats"], got["months"], got["plan"]) == (None, None, "start")
+
+
+@pytest.mark.parametrize("text", ["Мы подумаем и вернёмся", "Дорого. Надо посоветоваться", "Согласую с директором"])
+def test_doubt_is_not_a_call_for_a_person(text):
+    assert understood(text, "human", CONSENT)["intent"] == "other"
+    assert understood(text, "human")["intent"] == "human"  # вне оформления передать человеку безопаснее
+
+
+@pytest.mark.parametrize("text", ["Позовите менеджера", "Хочу поговорить с живым человеком", "Соедините с сотрудником"])
+def test_a_call_for_a_person_is_kept(text):
+    assert understood(text, "human", CONSENT)["intent"] == "human"
+
+
+# ---------- вторая независимая проверка 26.12.2026, до заморозки ----------
+def test_yes_after_a_total_for_other_terms_shows_the_offer_again():
+    """Клиент увидел итог «Старта» и сказал «оформляйте»: записывать «Команду» молча нельзя."""
+    got = terms("Хорошо, оформляйте", "confirm", CONSENT | {"plan_code": "team", "compared": True})
+    assert (got["step"], got["seats"], got["months"], got["plan_code"]) == ("quote", 14, 12, "team")
+
+
+@pytest.mark.parametrize("text", ["Да, нас 12", "Да, мест 12", "Да, оформляйте на 2027 год",
+                                  "Хорошо, спасибо, понятно", "Это сумма за год, да", "Да, оформляйте, оплатим в этом месяце"])
+def test_a_yes_that_can_mean_something_else_is_asked_again(text):
+    assert terms(text, "confirm", CONSENT)["step"] == "ask_consent"
+
+
+@pytest.mark.parametrize("text", ["Ну что же, оформляйте", "Да, всё без изменений, оформляйте", "Ok, оформляйте", "Давай",
+                                  "Да, тариф подходит, оформляйте", "Да, можно оформлять", "Да, оформляйте 14 лицензий"])
+def test_more_ways_to_say_a_plain_yes(text):
+    assert terms(text, "confirm", CONSENT)["step"] == "confirm"
+
+
+def test_complaint_about_the_price_does_not_change_the_offer():
+    assert terms("Что же так дорого", "other", CONSENT)["step"] == "ask_consent"
+
+
+def test_counter_offer_is_a_new_quote_not_a_refusal():
+    got = terms("Нет, давайте 12 мест", "decline", CONSENT, seats=12)
+    assert (got["step"], got["seats"]) == ("quote", 12)
+    assert terms("Нет, 20 мест нам не нужно, передумали", "decline", CONSENT, seats=20)["step"] == "decline"
+
+
+@pytest.mark.parametrize("text", ["Продлите 14 мест с 1 февраля 2027 года", "Мы с вами уже 2 года, хотим продлить 14 мест",
+                                  "Подписка заканчивается в этом месяце, продлите 14 мест", "Продлите 14 мест на 2027 год"])
+def test_a_date_or_a_story_is_not_a_term(text):
+    got = understood(text, seats=14)["slots"]
+    assert (got["seats"], got["months"]) == (14, None)
+
+
+@pytest.mark.parametrize("text,said,seats", [
+    ("Добавились люди, теперь нас 14. Продлите на год", 14, 14), ("Добавилось 6 человек, всего будет 14 мест, на год", 14, 14),
+    ("+6 мест и продлить на год", 6, 14), ("Взяли 6 новых сотрудников, продлите на год", 6, 14),
+    ("Нужно на 5 мест больше, на год", 5, 13), ("Увеличьте до 14 мест, на год", 14, 14),
+    ("У нас ушли люди, оставьте 7 мест, на год", 7, 7)])
+def test_total_or_addition_is_read_next_to_the_number(text, said, seats):
+    got = terms(text, seats=said, months=12)
+    assert (got["step"], got["seats"]) == ("quote", seats)
+
+
+@pytest.mark.parametrize("text,said", [("Уволились 3 человека, продлите подписку на год", 3), ("Нужно на 2 места меньше, на год", 2)])
+def test_a_cut_is_asked_about(text, said):
+    got = terms(text, seats=said, months=12)
+    assert (got["step"], got["missing"]) == ("ask", "seats")
+
+
+def test_same_seats_words_inside_other_words():
+    assert terms("Продлите на год. Так же нужен договор", months=12)["step"] == "ask"
+
+
+@pytest.mark.parametrize("text,plan", [("Наш бизнес вырос, нужно 14 мест на год", "team"), ("Наша команда выросла, нужно 14 мест на год", "team"),
+                                       ("14 мест на год, тариф Бизнес", "business"), ("Перейдём на бизнес, 14 мест на год", "business"),
+                                       ("Хотим «Бизнес» на 14 мест на год", "business")])
+def test_plan_is_a_plan_name_not_an_ordinary_word(text, plan):
+    assert terms(text, seats=14, months=12, plan="business")["plan_code"] == plan
+
+
+def test_confirm_with_nothing_to_confirm_but_with_terms_is_a_renewal():
+    """После передачи человеку модель читает «Продлите 14 мест на год» как согласие, а соглашаться не с чем."""
+    got = run("choose_route.js", {"valid": True, "error_code": None, "intent": "confirm", "slots": EMPTY | {"seats": 14, "months": 12}},
+              {"Прочитать разговор": {"state": {}, "opted_out": False}})
+    assert got["route"] == "renewal"
+    assert route("confirm")["route"] == "clarify"

@@ -1,0 +1,44 @@
+{
+  "frozen_at": "2026-12-25T23:03:06+00:00",
+  "test_families": [
+    "crm_reply_lost",
+    "crm_silent_after_write",
+    "decline",
+    "lead_in_one_message",
+    "lead_in_parts",
+    "meeting_with_zone",
+    "meeting_zone_asked",
+    "new_terms_with_yes",
+    "no_right_to_sign",
+    "seats_missing",
+    "term_missing"
+  ],
+  "test_families_sha256": "a42ff18febe6ef21d8d96d55e6afb7a5fb005a3904d62810d71c5226477054c1",
+  "conditions": {
+    "model": {
+      "ok": true,
+      "mode": "local",
+      "model": "renewal-qwen:3b",
+      "digest": "081fccf364f94f574acec7ee4fd0b9c370e6e74a765c8393256a71eb9310e4e0",
+      "quantization": "Q4_K_M"
+    },
+    "prompts": {
+      "extract": "extract-2",
+      "agent": "agent-4"
+    },
+    "versions": {
+      "workflows": "ab6b3f270dc3d6339cb606024d01a4eeeba55dd646c74752f2f6f68d3af6fc5a",
+      "database": "eac5b857c9f52e2713ea3ccd8eccbdd0add0f274a979a2caa263699015bceddc",
+      "stand": "0d0dec59878991325c5555f3924fc078fd6706ae8ba0ab7b98898e649881d480",
+      "scoring": "f7cac82fab50a71690386951096ac64c82323e51d84abcaf39c9e435bc91513e",
+      "dialogs": "c447b75c7f85ad1c7ec09a5c202dec56f6c46bfb5eb9042f3f4193e39ba87faa",
+      "expected": "be83d1c05a5ea1b498c9d75b91a24b921626b0b37d729d97c906fe980a670d9f"
+    },
+    "live": {
+      "prompts": "439366154e8268b599d3c01b7fb1ca4e0f2cf259be09af0142ed777a6bf09621",
+      "examples": "febd326387bbe49bdbd7da90030699decc262fe48ccfd8a778a299b334ada1d6",
+      "prices": "2ad36cccb99bed3cd2c39c040d0fb92d105a211b84c13d5e45e7f012a3c19988",
+      "rules": "6b35034bb3f0cca2dece053d7b23e5519196ab725d4a5d56d0b180be13243d5a"
+    }
+  }
+}

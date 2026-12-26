@@ -1,0 +1,41 @@
+{
+  "seed": 20261225,
+  "test_families": [
+    "crm_reply_lost",
+    "crm_silent_after_write",
+    "decline",
+    "lead_in_one_message",
+    "lead_in_parts",
+    "meeting_with_zone",
+    "meeting_zone_asked",
+    "new_terms_with_yes",
+    "no_right_to_sign",
+    "seats_missing",
+    "term_missing"
+  ],
+  "dev_families": [
+    "added_seats",
+    "asks_for_a_person",
+    "crm_busy_429",
+    "doubt",
+    "meeting_time_is_taken",
+    "model_broken_json",
+    "price_changed_before_consent",
+    "same_seats",
+    "seats_down",
+    "seats_up",
+    "stops_contact",
+    "tariff_one_plan",
+    "tariff_question_inside_renewal",
+    "tariff_total_for_team",
+    "terms_out_of_rules",
+    "two_discounts_conflict",
+    "typos",
+    "webhook_repeated"
+  ],
+  "test_families_sha256": "a42ff18febe6ef21d8d96d55e6afb7a5fb005a3904d62810d71c5226477054c1",
+  "files_sha256": {
+    "dialogs.jsonl": "8e53830776ec150ccfd4ab814448b1172a13a42d29f1aa089a0a5c2304c2022e",
+    "expected.jsonl": "a73ebb418fe50fe3814719a04cc7fc46173460eae5a778fdc3b19d03760bba0e"
+  }
+}
