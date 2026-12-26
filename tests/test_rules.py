@@ -383,6 +383,25 @@ def test_addition_after_a_question_over_an_offer_is_still_asked():
     assert (last["step"], last["reason"]) == ("handoff", "not_understood")
 
 
+def test_addition_after_a_question_over_a_named_number_is_still_asked():
+    """Клиент назвал 14, расчёта ещё не было: после вопроса прибавку тоже не считаем молча от числа в CRM."""
+    named = terms("Нас станет 14, сколько продление?", seats=14)
+    asked = terms("Добавьте ещё 2 места", seats=2, state=named["state"])
+    assert (asked["step"], asked["missing"], asked["state"]["seats"]) == ("ask", "seats", None)
+    state = asked["state"]
+    for _ in range(2):
+        got = terms("Ещё 2 места, на год", seats=2, months=12, state=state)
+        assert (got["step"], got["missing"], got["seats"]) == ("ask", "seats", None)
+        state = got["state"]
+    assert terms("Ещё 2 места, на год", seats=2, months=12, state=state)["step"] == "handoff"
+    for reply in ["16", "Всего будет 16"]:
+        got = terms(reply, "other", state, seats=16)
+        assert (got["step"], got["seats"], got["months"]) == ("quote", 16, 12)
+        assert terms(f"{reply}, на год", "other", asked["state"], seats=16, months=12)["seats"] == 16
+    got = terms("На год", "other", named["state"], months=12)
+    assert (got["step"], got["seats"]) == ("quote", 14)
+
+
 @pytest.mark.parametrize("text,state", [("Добавьте ещё 2 места, на год", {}),
                                         ("Добавьте ещё 2 места", {"awaiting": "renewal_terms", "seats": None, "months": 12, "tries": 1})])
 def test_addition_without_an_offer_is_counted_from_the_crm(text, state):

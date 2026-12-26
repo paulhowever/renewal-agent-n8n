@@ -161,6 +161,17 @@ def test_the_same_addition_again_and_again_goes_to_a_person(talk):
     assert t.renewals() == []
 
 
+def test_addition_after_the_question_over_a_named_number_is_asked_again(talk):
+    t = talk()
+    assert "На какой срок" in t.say("Нас станет 14, сколько продление?")["answer"]
+    for text in ["Добавьте ещё 2 места", "Ещё 2 места, на год"]:
+        assert "всего на новый срок?" in t.say(text)["answer"]
+    assert "сейчас 8, станет 16" in t.say("Всего будет 16")["answer"]
+    assert t.renewals() == []
+    t.say("Да, подтверждаю")
+    assert [(r["seats"], r["months"]) for r in t.renewals()] == [(16, 12)]
+
+
 def test_addition_after_a_question_without_an_offer_is_counted_from_the_crm(talk):
     t = talk()
     assert "всего на новый срок?" in t.say("Нужно -2 места, продлите на год")["answer"]

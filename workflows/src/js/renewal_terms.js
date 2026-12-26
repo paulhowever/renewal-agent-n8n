@@ -17,11 +17,11 @@ const planSaid = (stem) => new RegExp(`(тариф[а-я]*|план[а-я]*|(^|\
 
 // Модель называет число, а итог это или прибавка, решают слова рядом. Убыль не считаем: «минус 2» от чего? Спросим.
 const { seats: named, months } = ground(slots);
-const waiting = state.awaiting === 'renewal_consent';
-// Вопрос о местах стирает seats, поэтому число из предложения, поверх которого спросили, помним отдельно до нового расчёта.
-const offered = (waiting ? state.seats : state.offered) ?? null;
-const kind = named === null ? null : seatsKind(named, client.seats, Boolean(state.seats ?? offered), said);
+// Вопрос о местах стирает seats, поэтому число, известное до вопроса (из расчёта или от клиента), помним отдельно.
+const before = state.seats ?? state.seats_before ?? null;
+const kind = named === null ? null : seatsKind(named, client.seats, Boolean(before), said);
 const unclear = kind === 'ask';  // не угадываем и не вычитаем, даже если раньше число мест было известно
+const waiting = state.awaiting === 'renewal_consent';
 let seats = null;
 if (kind === 'total') seats = named;
 else if (kind === 'more') seats = client.seats + named;
@@ -58,5 +58,6 @@ if (waiting && !changed && !unclear) {
 if (refused) return out('decline', next);
 
 const missing = next.seats === null ? 'seats' : next.months === null ? 'months' : null;
-if (missing) return again('ask', { ...next, missing, unclear }, { awaiting: 'renewal_terms', ...next, ...(offered && { offered }) });
+const kept = next.seats === null && before ? { seats_before: before } : {};
+if (missing) return again('ask', { ...next, missing, unclear }, { awaiting: 'renewal_terms', ...next, ...kept });
 return out('quote', next);
