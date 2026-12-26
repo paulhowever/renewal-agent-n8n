@@ -6,7 +6,7 @@
 
 ## P1, исправлена после теста
 
-**«Ещё год, сотрудников 13» читалось как «ещё 13 мест».** Исправлено в коммите `COMMIT_SHA`. `seatsKind` в `workflows/src/js/text.js` искал «ещё» в трёх словах перед числом и не смотрел, к чему оно относится; модель число прочла верно. На тесте: `crm-silent-after-write-01` (в CRM 21 место вместо 13, клиент подтвердил показанную сумму) и `decline-02` в `results/test-explicit.jsonl`. Теперь слово прибавки перед сроком к местам не относится, а неясное число бот уточняет до расчёта. Тесты: `test_one_more_year_is_not_more_seats`, `test_total_or_addition_unclear_is_asked_not_guessed`, на стенде — `test_one_more_year_does_not_add_seats`, `test_unclear_number_of_seats_is_asked_before_any_write`. Цифры README относятся к `aab1204`, до исправления.
+**«Ещё год, сотрудников 13» читалось как «ещё 13 мест».** Исправлено в коммите `662b8db`. `seatsKind` в `workflows/src/js/text.js` искал «ещё» в трёх словах перед числом и не смотрел, к чему оно относится; модель число прочла верно. На тесте: `crm-silent-after-write-01` (в CRM 21 место вместо 13, клиент подтвердил показанную сумму) и `decline-02` в `results/test-explicit.jsonl`. Теперь слово прибавки перед сроком к местам не относится, а неясное число бот уточняет до расчёта. Тесты: `test_one_more_year_is_not_more_seats`, `test_total_or_addition_unclear_is_asked_not_guessed`, на стенде — `test_one_more_year_does_not_add_seats`, `test_unclear_number_of_seats_is_asked_before_any_write`. Цифры README относятся к `aab1204`, до исправления.
 
 ## Другие промахи на тесте
 
