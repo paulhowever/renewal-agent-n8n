@@ -3,6 +3,8 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 
+import pytest
+
 ASK = "Нас было 8, станет 14. Сколько будет стоить продление на год?"
 YES = "Да, оформляйте"
 
@@ -106,9 +108,17 @@ def test_one_more_year_does_not_add_seats(talk):
     assert [(r["seats"], r["months"]) for r in t.renewals()] == [(13, 12)]
 
 
+@pytest.mark.parametrize("text", ["5 мест добавьте", "Добавьте, пожалуйста, к нашей подписке 5 мест", "Выросли на 5 человек"])
+def test_added_seats_are_added_wherever_the_word_stands(talk, text):
+    t = talk()
+    t.say(f"{text}, продлите на год")
+    t.say("Да, подтверждаю")
+    assert [(r["seats"], r["months"]) for r in t.renewals()] == [(13, 12)]
+
+
 def test_unclear_number_of_seats_is_asked_before_any_write(talk):
     t = talk()
-    assert "5 или 13" in t.say("Продлите ещё на год и 5 сотрудников")["answer"]
+    assert "5, 13 или другое число" in t.say("Продлите ещё на год и 5 сотрудников")["answer"]
     t.say("Да, подтверждаю")
     assert t.renewals() == []
     t.say("Всего будет 13")

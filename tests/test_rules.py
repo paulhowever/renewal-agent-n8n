@@ -296,7 +296,7 @@ def test_one_more_year_is_not_more_seats(text, said, months, seats):
     assert (got["step"], got["seats"], got["months"]) == ("quote", seats, months)
 
 
-UNCLEAR = ["Продлите ещё на год и 5 сотрудников", "Берём ещё год, 5 мест", "Добавим ещё на год 5 мест", "Ещё год, сотрудников 5 добавьте"]
+UNCLEAR = ["Продлите ещё на год и 5 сотрудников", "Берём ещё год, 5 мест", "Добавим ещё на год 5 мест"]
 
 
 @pytest.mark.parametrize("text", UNCLEAR)
@@ -306,10 +306,30 @@ def test_total_or_addition_unclear_is_asked_not_guessed(text, state):
     assert (got["step"], got["missing"], got["state"]["awaiting"]) == ("ask", "seats", "renewal_terms")
     assert (got["state"]["seats"], got["state"]["months"]) == (None, 12)  # старое предложение подтвердить уже нельзя
     answer = run("renewal_talk.js", {}, {"Условия продления": got})["answer"]
-    assert "5 или 13" in answer
+    assert "5, 13 или другое число" in answer
     for reply, seats in [("Всего 13", 13), ("5", 5)]:
         again = terms(reply, "other", got["state"], seats=seats)
         assert (again["step"], again["seats"], again["months"]) == ("quote", seats, 12)
+
+
+# Было 8 мест. Прибавка — слово роста в одной части фразы с числом; итог — прямая примета или обычные слова продления;
+# слово роста в стороне или незнакомый глагол при числе — вопрос.
+MORE = ["5 мест добавьте", "Добавьте, пожалуйста, к нашей подписке 5 мест", "Выросли на 5 человек", "Ещё год, сотрудников 5 добавьте",
+        "Увеличьте число мест на 5", "Добавить нужно 5 лицензий", "Нужно 5 мест дополнительно", "За лето команда выросла на 5 человек", "Нас стало больше на 5 человек"]
+TOTAL = ["Нас теперь 5", "Оставьте 5 мест", "Сократились до 5", "Продлите 5 мест", "Нам хватит 5 мест", "Нас стало 5", "Для 5 человек"]
+ASK = ["Наняли 5 человек", "К нам пришли 5 сотрудников", "Подключите 5 пользователей", "Нужно завести 5 учётных записей", "Команда выросла, 5 мест", "Мы выросли, нужно 5 мест",
+       "Нужно 5 мест к нынешним", "Добавились люди, продлите 5 мест", "У нас появилось 5 сотрудников", "5 мест уберите", "Ушли 5 человек"]
+
+
+@pytest.mark.parametrize("text,want", [(t, 13) for t in MORE] + [(t, 5) for t in TOTAL] + [(t, None) for t in ASK])
+def test_increase_total_or_question(text, want):
+    got = terms(f"{text}, продлите на год", seats=5, months=12)
+    assert (got["step"], got["seats"]) == ("quote" if want else "ask", want)
+
+
+def test_a_stated_total_needs_no_question():
+    for text in ["Мы решили продлить 14 мест на год", "Подготовьте счёт на 14 мест, на год", "Команда выросла, нужно 14 мест на год", "Добавились люди, всего теперь 14, на год", "Расширились до 14, на год"]:
+        assert terms(text, seats=14, months=12)["seats"] == 14
 
 
 @pytest.mark.parametrize("text,said", [("Уволились 3 человека, продлите подписку на год", 3), ("Нужно на 2 места меньше, на год", 2)])
