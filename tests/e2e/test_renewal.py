@@ -140,6 +140,33 @@ def test_what_is_not_a_plain_count_is_asked_not_offered(talk, before, text):
     assert t.renewals() == []
 
 
+def test_addition_after_the_question_is_not_counted_from_the_crm(talk):
+    t = talk()
+    t.say(ASK)
+    for text in ["Добавьте ещё 2 места", "Ещё 2 места"]:
+        assert "всего на новый срок?" in t.say(text)["answer"]
+    assert "сейчас 8, станет 16" in t.say("Всего будет 16")["answer"]
+    assert t.renewals() == []
+    t.say("Да, подтверждаю")
+    assert [r["seats"] for r in t.renewals()] == [16]
+
+
+def test_the_same_addition_again_and_again_goes_to_a_person(talk):
+    t = talk()
+    t.say(ASK)
+    for text in ["Добавьте ещё 2 места", "Ещё 2 места"]:
+        t.say(text)
+    assert t.say("Ещё 2 места")["route"] == "handoff"
+    t.say("Да, подтверждаю")
+    assert t.renewals() == []
+
+
+def test_addition_after_a_question_without_an_offer_is_counted_from_the_crm(talk):
+    t = talk()
+    assert "всего на новый срок?" in t.say("Нужно -2 места, продлите на год")["answer"]
+    assert "сейчас 8, станет 10" in t.say("Ещё 2 места")["answer"]
+
+
 def test_offer_names_the_seats_now_and_after(talk):
     t = talk()
     assert "сейчас 8, станет 14" in t.say(ASK)["answer"]

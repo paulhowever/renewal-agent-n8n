@@ -367,6 +367,29 @@ def test_addition_to_an_open_offer_is_asked(text, said):
     assert (got["step"], got["state"]["seats"]) == ("ask", None)
 
 
+OFFER = {"awaiting": "renewal_consent", "seats": 14, "months": 12}
+
+
+def test_addition_after_a_question_over_an_offer_is_still_asked():
+    """Вопрос стирает число из предложения, но не то, что предложение было: от числа в CRM молча не считаем."""
+    asked = terms("Добавьте ещё 2 места", seats=2, state=OFFER)
+    again = terms("Ещё 2 места", seats=2, state=asked["state"])
+    assert (again["step"], again["seats"]) == ("ask", None)
+    for reply in ["16", "Всего 16"]:
+        for state in (asked["state"], again["state"]):
+            got = terms(reply, "other", state, seats=16)
+            assert (got["step"], got["seats"], got["months"]) == ("quote", 16, 12)
+    last = terms("Ещё 2 места", seats=2, state=again["state"])
+    assert (last["step"], last["reason"]) == ("handoff", "not_understood")
+
+
+@pytest.mark.parametrize("text,state", [("Добавьте ещё 2 места, на год", {}),
+                                        ("Добавьте ещё 2 места", {"awaiting": "renewal_terms", "seats": None, "months": 12, "tries": 1})])
+def test_addition_without_an_offer_is_counted_from_the_crm(text, state):
+    got = terms(text, seats=2, months=12, state=state)
+    assert (got["step"], got["seats"]) == ("quote", 10)
+
+
 def test_a_stated_total_needs_no_question():
     for text in ["Мы решили продлить 14 мест на год", "Подготовьте счёт на 14 мест, на год", "Расширились до 14, на год",
                  "прдлите на год, 14 мест плз", "нас былo 8 стaнет 14 скока будет прадление на год", "продленее на год 14 мест цена??"]:
