@@ -1,6 +1,10 @@
 """Файлы проекта: экспорты без секретов, эталон недоступен стенду, собранное не отстаёт от исходников."""
 import json
 import re
+import subprocess
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 
 import pytest
 
@@ -62,3 +66,47 @@ def test_images_are_pinned_by_digest():
     text = (ROOT / "docker-compose.yml").read_text() + (ROOT / "Dockerfile").read_text()
     images = [i for i in re.findall(r"(?:image: (?:&n8n )?|^FROM |--from=)(\S+)", text, re.M) if i != "*n8n"]
     assert len(images) == 4 and all("@sha256:" in i for i in images)
+
+
+WEBHOOKS = {n["parameters"]["path"] for f in FLOWS for n in json.loads(f.read_text())["nodes"]
+            if n["type"] == "n8n-nodes-base.webhook"}
+
+
+@contextmanager
+def fake_n8n(ready: bool, registered: set[str]):
+    """Отвечает как n8n 2.49.9: на OPTIONS всегда 204, а POST в списке методов есть только у зарегистрированного вебхука."""
+    class Answer(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200 if ready and self.path == "/healthz/readiness" else 503)
+            self.end_headers()
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            if self.headers["Origin"]:
+                known = self.path.removeprefix("/webhook/") in registered
+                self.send_header("Access-Control-Allow-Methods", "OPTIONS, POST" if known else "OPTIONS")
+            self.end_headers()
+
+        def log_message(self, *_):
+            pass
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+    Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield server.server_port
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+@pytest.mark.parametrize("ready, registered, healthy", [
+    (True, WEBHOOKS, True),
+    (True, set(), False),  # n8n уже отвечает «готов», а вебхуков ещё нет: так 27.12.2026 упал CI
+    *[(True, WEBHOOKS - {w}, False) for w in sorted(WEBHOOKS)],
+    (False, WEBHOOKS, False)])
+def test_n8n_is_healthy_only_when_its_webhooks_are_registered(ready, registered, healthy):
+    compose = (ROOT / "docker-compose.yml").read_text()
+    kind, *command = json.loads(re.search(r"test: (\[.*healthz.*\])", compose)[1])
+    assert len(WEBHOOKS) == 2 and kind == "CMD", "проверка запускается без оболочки"
+    with fake_n8n(ready, registered) as port:
+        command = [c.replace("127.0.0.1:5678", f"127.0.0.1:{port}") for c in command]
+        assert (subprocess.run(command, timeout=10).returncode == 0) is healthy

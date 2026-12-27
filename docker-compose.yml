@@ -87,8 +87,10 @@ services:
       crm: {condition: service_started}
       calendar: {condition: service_started}
       gateway: {condition: service_started}
+    # n8n отвечает «готов» раньше, чем регистрирует вебхуки, и первый запрос получал 404. Поэтому спрашиваем и о них:
+    # OPTIONS сценарий не запускает, а POST появляется в ответе только после регистрации.
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz/readiness || exit 1"]
+      test: ["CMD", "node", "-e", "const u='http://127.0.0.1:5678',no=()=>process.exit(1);fetch(u+'/healthz/readiness').then(r=>r.ok||no()).catch(no);for(const p of ['message','agent-message'])fetch(u+'/webhook/'+p,{method:'OPTIONS',headers:{Origin:u}}).then(r=>r.headers.get('access-control-allow-methods').includes('POST')||no()).catch(no)"]
       interval: 2s
       timeout: 3s
       retries: 60
