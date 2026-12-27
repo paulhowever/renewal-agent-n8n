@@ -1,0 +1,11 @@
+{
+  "frozen_at": "2026-12-27T15:37:03+00:00",
+  "everything_else": "docs/frozen.json",
+  "model": {
+    "ok": true,
+    "mode": "local",
+    "model": "renewal-qwen:7b",
+    "digest": "99136033e9ba35bb53f715d22d3abc56df2bcdf5f8f5d570a803086bbc92d420",
+    "quantization": "Q4_K_M"
+  }
+}
