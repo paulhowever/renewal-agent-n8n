@@ -1,7 +1,7 @@
 COMPOSE = docker compose --env-file local.env
 RUN = uv run --frozen python
 
-.PHONY: init workflows up down demo trace queries test test-fast test-stand test-import lint model freeze experiment report export load
+.PHONY: init workflows up down demo trace queries test test-fast test-stand test-import lint model freeze experiment model-7b freeze-7b experiment-7b report export load
 
 init:            ## пароли стенда в local.env
 	@python3 scripts/make_env.py
@@ -51,6 +51,17 @@ freeze:          ## записать docs/frozen.json; после этого с�
 experiment:      ## make experiment SPLIT=dev RUNS=1 NAME=dev: оба варианта на одних диалогах
 	$(RUN) -m stand.experiment --arm explicit --split $(SPLIT) --runs $(RUNS) --out results/$(NAME)-explicit.jsonl
 	$(RUN) -m stand.experiment --arm agent --split $(SPLIT) --runs $(RUNS) --out results/$(NAME)-agent.jsonl
+
+model-7b:        ## веса qwen2.5:7b с тем же контекстом 8192 под именем renewal-qwen:7b
+	ollama pull qwen2.5:7b
+	ollama create renewal-qwen:7b -f model/Modelfile.7b
+
+freeze-7b:       ## назвать модель побольше до теста; остальное должно совпасть с docs/frozen.json
+	$(RUN) -m stand.bigger_model freeze
+
+experiment-7b:   ## make experiment-7b RUNS=3: тот же тест на qwen2.5:7b, сценарии с версии aab1204
+	$(RUN) -m stand.bigger_model --arm explicit --split test --runs $(RUNS) --out results/qwen-7b/test-explicit.jsonl
+	$(RUN) -m stand.bigger_model --arm agent --split test --runs $(RUNS) --out results/qwen-7b/test-agent.jsonl
 
 report:          ## таблицы отчёта и README из results/*.jsonl
 	$(RUN) -m stand.page
