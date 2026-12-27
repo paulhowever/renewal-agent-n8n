@@ -233,6 +233,4 @@ SELECT agent.publish_price('team', 750.00);
 
 ## Версии и лицензии
 
-Код — под [лицензией MIT](LICENSE).
-
 n8n 2.49.9, PostgreSQL 16.15, Python 3.12, FastAPI 0.121.0; образы закреплены по хешу, пакеты — в `uv.lock`. Модель `qwen2.5:3b` (Ollama, digest `357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`) — под [Qwen Research License](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE), весов в репозитории нет. n8n распространяется под собственной Sustainable Use License: запускать у себя можно, продавать как сервис — нет.
