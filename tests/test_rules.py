@@ -434,6 +434,21 @@ def test_addition_after_an_unclear_number_goes_to_a_question_then_to_a_person(fi
     assert (last["step"], last["reason"]) == ("handoff", "not_understood")
 
 
+@pytest.mark.parametrize("text", ["Должно быть 12", "Всего должно быть 12 мест", "Должно быть 12 мест", "12 мест должно быть всего",
+                                  "Нас должно быть 12", "Ну 12", "Ну, 12 мест", "Ну всего 12"])
+@pytest.mark.parametrize("state", [{}, ASKED, OFFER], ids=["first", "after-a-question", "over-an-offer"])
+def test_the_words_of_our_own_question_are_an_answer(text, state):
+    got = terms(f"{text}, на год", seats=12, months=12, state=state)
+    assert (got["step"], got["seats"], got["months"]) == ("quote", 12, 12)
+
+
+@pytest.mark.parametrize("text,said", [("Должно быть на 2 места больше", 2), ("Должно быть ещё 2 места", 2), ("Новых должно быть 2", 2), ("Ну ещё 2", 2),
+                                       ("Ну добавьте 2 места", 2), ("Не должно быть 12", 12), ("Может быть 12", 12), ("Должно быть на 2 меньше", 2),
+                                       ("Должно быть 10 или 12", 12), ("Должны 12 тысяч", 12)])
+def test_the_words_of_our_question_do_not_hide_an_unclear_number(text, said):
+    assert terms(text, "other", seats=said, state=ASKED)["step"] == "ask"
+
+
 def test_a_stated_total_needs_no_question():
     for text in ["Мы решили продлить 14 мест на год", "Подготовьте счёт на 14 мест, на год", "Расширились до 14, на год",
                  "прдлите на год, 14 мест плз", "нас былo 8 стaнет 14 скока будет прадление на год", "продленее на год 14 мест цена??"]:

@@ -204,6 +204,14 @@ def test_addition_is_asked_whatever_was_said_before(talk, before, text, done):
     assert [r["seats"] for r in t.renewals()] == done
 
 
+def test_answer_in_the_words_of_the_question_is_a_total(talk):
+    t = talk()
+    assert "Сколько мест должно быть всего" in t.say(ADD)["answer"]
+    assert "сейчас 8, станет 12" in t.say("Всего должно быть 12 мест")["answer"]
+    t.say("Да, подтверждаю")
+    assert [(r["seats"], r["months"]) for r in t.renewals()] == [(12, 12)]
+
+
 def test_offer_names_the_seats_now_and_after(talk):
     t = talk()
     assert "сейчас 8, станет 14" in t.say(ASK)["answer"]
