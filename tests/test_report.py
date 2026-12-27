@@ -76,3 +76,19 @@ def test_a_prediction_with_zero_in_the_interval_is_not_confirmed(monkeypatch):
     sure = {"diff": -0.2, "low": -0.3, "high": -0.1}
     got = page.predictions(ROOT, {"false_claim": edge, "price_error": sure, "p95_ms": edge})
     assert [p["confirmed"] for p in got] == [False, True, False, False]
+
+
+def test_change_of_the_gap_pairs_the_same_turns_and_averages_repeats():
+    def run(*wins):  # (семейство, повтор, верно)
+        return [{"scenario_id": f, "turn": 1, "family": f, "run": r, "success": ok} for f, r, ok in wins]
+    small = {"explicit": run(("a", 1, True), ("b", 1, True)), "agent": run(("a", 1, False), ("b", 1, False))}
+    big = {"explicit": run(("a", 1, True), ("a", 2, True), ("b", 1, True), ("b", 2, True)),
+           "agent": run(("a", 1, True), ("a", 2, False), ("b", 1, True), ("b", 2, True))}
+    got = page.gap_change(small, big)
+    assert got["diff"] == 0.75 and got["low"] == 0.5 and got["high"] == 1.0  # было 1 и 1, стало 0,5 и 0
+    with pytest.raises(AssertionError):
+        page.gap_change(small, {k: v[:2] for k, v in big.items()})
+
+
+def test_the_small_model_block_no_longer_says_a_bigger_one_was_not_tried():
+    assert "не проверяли" not in page.blocks(ROOT / "results")["headline"]

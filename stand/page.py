@@ -5,6 +5,7 @@
 import json
 import pathlib
 import re
+from collections import defaultdict
 
 from stand.report import ROOT, SHARES, dialogs, main as tables, num, render, summary
 from stand.score import interval, load, percentile
@@ -38,12 +39,58 @@ def headline(s: dict, preds: list[dict]) -> str:
            f"в **{num(100 * b['n'] / b['of'])} %**. Разница {num(100 * d['diff'])} п. п., 95 % интервал "
            f"от {num(100 * d['low'])} до {num(100 * d['high'])}.", "",
            f"Где измерено: {MACHINE}, `qwen2.5:3b` Q4_K_M, температура 0. Вывод относится к модели такого размера: "
-           "большую модель здесь не проверяли.", "",
-           "Прогнозы, записанные до теста. Подтверждён тот, у которого весь интервал ниже нуля:", "",
+           "`qwen2.5:7b` проверена отдельно, в разделе [«Модель побольше»](#модель-побольше).", "", *predicted(preds)]
+    return "\n".join(out)
+
+
+def predicted(preds: list[dict]) -> list[str]:
+    out = ["Прогнозы, записанные до теста. Подтверждён тот, у которого весь интервал ниже нуля:", "",
            "| Явный сценарий минус агентский узел | Разница | 95 % интервал | Прогноз «меньше» |", "|---|---|---|---|"]
     for p in preds:
         diff, low, high = (num(p["scale"] * p[k]) for k in ("diff", "low", "high"))
         out.append(f"| {p['name']} | {diff} {p['unit']} | [{low}; {high}] | {'подтверждён' if p['confirmed'] else 'не подтверждён'} |")
+    return out
+
+
+def gap_change(small: dict, big: dict) -> dict:
+    """На сколько разрыв «явный минус агент» на малой модели больше, чем на большой: те же реплики, среднее по повторам."""
+    def wins(rows: list[dict]) -> dict:
+        turns = defaultdict(list)
+        for r in rows:
+            turns[r["family"], r["scenario_id"], r["turn"]].append(r["success"])
+        return {k: sum(v) / len(v) for k, v in turns.items()}
+    e3, a3, e7, a7 = (wins(rows[a]) for rows in (small, big) for a in ("explicit", "agent"))
+    assert e3.keys() == a3.keys() == e7.keys() == a7.keys(), "модели прошли разные диалоги"
+    rows = [{"family": k[0], "d": (e3[k] - a3[k]) - (e7[k] - a7[k])} for k in e3]
+    low, high = interval(rows, lambda r: float(r["d"]))
+    return {"diff": sum(r["d"] for r in rows) / len(rows), "low": low, "high": high}
+
+
+def bigger(folder: pathlib.Path) -> str:
+    """Тот же тест на qwen2.5:7b рядом с 3B. Правила чтения ответа — в docs/predictions-7b.md, записаны до прогона."""
+    small, big = summary(folder)["test"], summary(folder / "qwen-7b")["test"]
+    rows = [{a: load(f / f"test-{a}.jsonl")[1] for a in ("explicit", "agent")} for f in (folder, folder / "qwen-7b")]
+    d, change = big["difference"]["success"], gap_change(*rows)
+
+    def points(v: dict) -> str:
+        return f"{num(100 * v['diff'])} п. п., 95 % интервал от {num(100 * v['low'])} до {num(100 * v['high'])}"
+    a, b = (big["arms"][k]["success"] for k in ("explicit", "agent"))
+    note = " (прогноз добавлен после dev, до теста)"  # это про 3B; для 7B все четыре записаны вместе
+    preds = [p | {"name": p["name"].removesuffix(note)} for p in predictions(folder / "qwen-7b", big["difference"])]
+    arms = [one["arms"][k] for one in (small, big) for k in ("explicit", "agent")]
+    out = [f"На тех же {big['dialogs']} диалогах ({big['families']} семейств, повторов: {big['runs']}) с моделью `qwen2.5:7b` явный сценарий "
+           f"верен в **{num(100 * a['n'] / a['of'])} %** реплик, штатный узел AI Agent — в **{num(100 * b['n'] / b['of'])} %**. "
+           f"Разница {points(d)}.", "",
+           f"Разрыв на 3B больше разрыва на 7B на {points(change)}.", "",
+           f"Где измерено: {MACHINE}, `qwen2.5:7b` {big['model']['quantization']}, температура 0, окно 8192.", "",
+           *predicted(preds), "",
+           "| | 3B, явный | 3B, агент | 7B, явный | 7B, агент |", "|---|---|---|---|---|"]
+    for name, k in ((SHARES["success"][0], "success"), ("Диалог верен целиком", "dialog_ok"), (SHARES["false_claim"][0], "false_claim"),
+                    (SHARES["price_error"][0], "price_error"), (WRONG, "wrong_record"), (SHARES["route_ok"][0], "route_ok"),
+                    (SHARES["needed_person"][0], "needed_person"), (SHARES["late"][0], "late")):
+        out.append(f"| {name} | " + " | ".join(f"{m[k]['n']} из {m[k]['of']} = {num(100 * m[k]['n'] / m[k]['of'])} %" for m in arms) + " |")
+    out.append("| Время ответа: p50 / p95, с | " + " | ".join(f"{num(m['p50_ms'] / 1000)} / {num(m['p95_ms'] / 1000)}" for m in arms) + " |")
+    out.append("| Вызовов модели на реплику | " + " | ".join(num(m["calls_per_turn"], 2) for m in arms) + " |")
     return "\n".join(out)
 
 
@@ -102,7 +149,7 @@ def results(s: dict) -> str:
 
 def blocks(folder: pathlib.Path) -> dict[str, str]:
     s = summary(folder)
-    return {"results": results(s), "headline": headline(s, predictions(folder, s["test"]["difference"])), "load": loads(folder), "joint": joint(folder), "failure": failure(folder)}
+    return {"results": results(s), "headline": headline(s, predictions(folder, s["test"]["difference"])), "bigger": bigger(folder), "load": loads(folder), "joint": joint(folder), "failure": failure(folder)}
 
 
 def put(readme: str, name: str, block: str) -> str:
@@ -118,4 +165,7 @@ if __name__ == "__main__":
     for name, block in blocks(ROOT / "results").items():
         text = put(text, name, block)
     page.write_text(text)
-    (ROOT / "results/report.md").write_text(results(summary(ROOT / "results")) + "\n")
+    for folder in (ROOT / "results", ROOT / "results/qwen-7b"):
+        s = summary(folder)
+        (folder / "summary.json").write_text(json.dumps(s, ensure_ascii=False, indent=2) + "\n")
+        (folder / "report.md").write_text(results(s) + "\n")
