@@ -109,9 +109,12 @@ def test_one_more_year_does_not_add_seats(talk):
 
 
 @pytest.mark.parametrize("text", ["5 мест добавьте", "Добавьте, пожалуйста, к нашей подписке 5 мест", "Нужно на 5 человек больше"])
-def test_added_seats_are_added_wherever_the_word_stands(talk, text):
+def test_added_seats_are_asked_wherever_the_word_stands(talk, text):
     t = talk()
-    t.say(f"{text}, продлите на год")
+    assert "всего на новый срок?" in t.say(f"{text}, продлите на год")["answer"]
+    t.say("Да, подтверждаю")
+    assert t.renewals() == []
+    t.say("Всего будет 13")
     t.say("Да, подтверждаю")
     assert [(r["seats"], r["months"]) for r in t.renewals()] == [(13, 12)]
 
@@ -172,10 +175,33 @@ def test_addition_after_the_question_over_a_named_number_is_asked_again(talk):
     assert [(r["seats"], r["months"]) for r in t.renewals()] == [(16, 12)]
 
 
-def test_addition_after_a_question_without_an_offer_is_counted_from_the_crm(talk):
+def test_addition_after_a_question_without_an_offer_is_asked_again(talk):
     t = talk()
     assert "всего на новый срок?" in t.say("Нужно -2 места, продлите на год")["answer"]
-    assert "сейчас 8, станет 10" in t.say("Ещё 2 места")["answer"]
+    assert "всего на новый срок?" in t.say("Ещё 2 места")["answer"]
+
+
+ADD = "Добавьте ещё 2 места, продлите на год"
+
+
+@pytest.mark.parametrize("before,text,done", [
+    (["Команда выросла, нужно 14 мест, продлите на год"], "Ещё 2 места", []),
+    (["Нужно 10 мест и ещё 5, продлите на год"], "Ещё 5 мест", []),
+    ([ASK, "Хочу созвон"], ADD, []),
+    (["Какой тариф на 14 мест на год, сколько стоит команда?"], ADD, []),
+    ([ASK, "Нет, не надо"], ADD, []),
+    ([ASK, "Позовите менеджера"], ADD, []),
+    ([ASK, YES], ADD, [14])],
+    ids=["unclear-number", "two-numbers", "meeting", "tariff-price", "refusal", "person", "renewed"])
+def test_addition_is_asked_whatever_was_said_before(talk, before, text, done):
+    """Где бы число ни потерялось, прибавку бот не считает: в расчёт идёт только итог, который назвал клиент."""
+    t = talk()
+    for turn in before:
+        t.say(turn)
+    answer = t.say(text)["answer"]
+    assert "всего на новый срок?" in answer and "₽" not in answer
+    t.say("Да, подтверждаю")
+    assert [r["seats"] for r in t.renewals()] == done
 
 
 def test_offer_names_the_seats_now_and_after(talk):

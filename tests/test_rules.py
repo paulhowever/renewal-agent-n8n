@@ -75,9 +75,9 @@ def test_missing_term_is_asked_and_the_known_part_is_kept():
     assert (got["step"], got["seats"], got["months"]) == ("quote", 14, 12)
 
 
-def test_added_seats_are_summed_by_code():
+def test_added_seats_are_asked_not_summed():
     got = terms("Добавим ещё 6 мест, продлите на год", seats=6, months=12)
-    assert (got["step"], got["seats"]) == ("quote", 14)
+    assert (got["step"], got["seats"]) == ("ask", None)
 
 
 @pytest.mark.parametrize("text", ["Нас станет четырнадцать, на год", "14 чел, год"])
@@ -187,7 +187,7 @@ def test_total_seats_are_the_total():
                                     ("Плюс 5 мест к нынешним, продление на год", 5), ("К текущим местам добавьте 10, продлеваем на год", 10)])
 def test_added_seats_written_as_the_total_are_still_an_addition(text, n):
     got = terms(text, seats=n, months=12)
-    assert (got["step"], got["seats"]) == ("quote", 8 + n)
+    assert (got["step"], got["seats"]) == ("ask", None)
 
 
 def test_one_more_question_word_is_not_an_addition():
@@ -279,12 +279,12 @@ def test_a_date_or_a_story_is_not_a_term(text):
 
 
 @pytest.mark.parametrize("text,said,seats", [
-    ("+6 мест и продлить на год", 6, 14),
-    ("Нужно на 5 мест больше, на год", 5, 13), ("Увеличьте до 14 мест, на год", 14, 14),
+    ("+6 мест и продлить на год", 6, None),
+    ("Нужно на 5 мест больше, на год", 5, None), ("Увеличьте до 14 мест, на год", 14, 14),
     ("У нас ушли люди, оставьте 7 мест, на год", 7, 7)])
 def test_total_or_addition_is_read_next_to_the_number(text, said, seats):
     got = terms(text, seats=said, months=12)
-    assert (got["step"], got["seats"]) == ("quote", seats)
+    assert (got["step"], got["seats"]) == ("quote" if seats else "ask", seats)
 
 
 # «Ещё» может относиться к сроку, а не к людям. Первая фраза — часть реплики отложенного теста, там бот записал 21 место.
@@ -293,11 +293,11 @@ def test_total_or_addition_is_read_next_to_the_number(text, said, seats):
     ("Продлите ещё год на 13 сотрудников", 13, 12, 13), ("Ещё 2 года, сотрудников 13", 13, 24, 13),
     ("Продлите ещё на год, нас теперь 13", 13, 12, 13), ("Продлите на год, сотрудников 13", 13, 12, 13),
     ("Дополнительный год, мест 13", 13, 12, 13), ("Добавьте год, сотрудников 13", 13, 12, 13),
-    ("Ещё 5 сотрудников, продлите на год", 5, 12, 13), ("Продлите ещё год, плюс 5 мест", 5, 12, 13),
-    ("Ещё на год, и ещё 5 мест", 5, 12, 13), ("Добавим на год 5 мест", 5, 12, 13)])
+    ("Ещё 5 сотрудников, продлите на год", 5, 12, None), ("Продлите ещё год, плюс 5 мест", 5, 12, None),
+    ("Ещё на год, и ещё 5 мест", 5, 12, None), ("Добавим на год 5 мест", 5, 12, None)])
 def test_one_more_year_is_not_more_seats(text, said, months, seats):
     got = terms(text, seats=said, months=months)
-    assert (got["step"], got["seats"], got["months"]) == ("quote", seats, months)
+    assert (got["step"], got["seats"], got["months"]) == ("quote" if seats else "ask", seats, months)
 
 
 UNCLEAR = ["Продлите ещё на год и 5 сотрудников", "Берём ещё год, 5 мест", "Добавим ещё на год 5 мест"]
@@ -316,7 +316,7 @@ def test_total_or_addition_unclear_is_asked_not_guessed(text, state):
         assert (again["step"], again["seats"], again["months"]) == ("quote", seats, 12)
 
 
-# Было 8 мест. Без вопроса проходят только простой итог и простая прибавка; всё остальное — вопрос.
+# Было 8 мест. Без вопроса проходит только простой итог; прибавка, даже простая, и всё остальное — вопрос.
 MORE = ["5 мест добавьте", "Добавьте, пожалуйста, к нашей подписке 5 мест", "Нужно на 5 человек больше", "Ещё год, сотрудников 5 добавьте",
         "Увеличьте число мест на 5", "Добавить нужно 5 лицензий", "Нужно 5 мест дополнительно", "Плюс 5 мест"]
 TOTAL = ["Нас теперь 5", "Оставьте 5 мест", "Сократились до 5", "Продлите 5 мест", "Нам хватит 5 мест", "Нас стало 5", "Для 5 человек"]
@@ -327,7 +327,7 @@ LESS = ["Нас стало меньше на 5 человек", "Откажем�
 NOT_SEATS = ["Открыли 5 филиалов", "До 5 января нужен счёт", "Всего 5 вопросов", "По договору 5", "Нас 5 отделов", "Добавьте 5 отчётов"]
 
 
-@pytest.mark.parametrize("text,want", [(t, 13) for t in MORE] + [(t, 5) for t in TOTAL] + [(t, None) for t in ASK + LESS + NOT_SEATS])
+@pytest.mark.parametrize("text,want", [(t, 5) for t in TOTAL] + [(t, None) for t in MORE + ASK + LESS + NOT_SEATS])
 def test_increase_total_or_question(text, want):
     got = terms(f"{text}, продлите на год", seats=5, months=12)
     assert (got["step"], got["seats"]) == ("quote" if want else "ask", want)
@@ -404,9 +404,34 @@ def test_addition_after_a_question_over_a_named_number_is_still_asked():
 
 @pytest.mark.parametrize("text,state", [("Добавьте ещё 2 места, на год", {}),
                                         ("Добавьте ещё 2 места", {"awaiting": "renewal_terms", "seats": None, "months": 12, "tries": 1})])
-def test_addition_without_an_offer_is_counted_from_the_crm(text, state):
+def test_addition_without_an_offer_is_asked(text, state):
     got = terms(text, seats=2, months=12, state=state)
-    assert (got["step"], got["seats"]) == ("quote", 10)
+    assert (got["step"], got["seats"]) == ("ask", None)
+
+
+ASKED = {"awaiting": "renewal_terms", "seats": None, "months": 12, "tries": 1}
+
+
+@pytest.mark.parametrize("state", [{}, ASKED, OFFER], ids=["first", "after-a-question", "over-an-offer"])
+@pytest.mark.parametrize("intent", ["renewal", "decline"])
+@pytest.mark.parametrize("text", ["Ещё 2 места", "Добавьте 2 места", "2 места добавьте", "Нужно на 2 места больше", "Плюс 2 места"])
+def test_an_addition_is_never_counted(text, intent, state):
+    """Итог называет клиент. «Нет, добавьте 2 места» модель может прочесть как отказ, но это не отказ."""
+    got = terms(f"{text}, на год", intent, seats=2, months=12, state=state)
+    assert (got["step"], got.get("missing"), got["state"]["seats"]) == ("ask", "seats", None)
+    assert "всего на новый срок?" in run("renewal_talk.js", {}, {"Условия продления": got})["answer"]
+    total = terms("Всего будет 16", "other", got["state"], seats=16)
+    assert (total["step"], total["seats"], total["months"]) == ("quote", 16, 12)
+
+
+@pytest.mark.parametrize("first,said,text,more", [("Команда выросла, нужно 14 мест, продлите на год", 14, "Ещё 2 места", 2),
+                                                  ("Нужно 10 мест и ещё 5, продлите на год", 10, "Ещё 5 мест", 5)])
+def test_addition_after_an_unclear_number_goes_to_a_question_then_to_a_person(first, said, text, more):
+    asked = terms(first, seats=said, months=12)
+    again = terms(text, seats=more, state=asked["state"])
+    assert (again["step"], again["missing"], again["seats"]) == ("ask", "seats", None)
+    last = terms(text, seats=more, state=again["state"])
+    assert (last["step"], last["reason"]) == ("handoff", "not_understood")
 
 
 def test_a_stated_total_needs_no_question():

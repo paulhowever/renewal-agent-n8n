@@ -15,16 +15,13 @@ const NAMES = { start: 'старт', team: 'команд', business: 'бизне
 const planSaid = (stem) => new RegExp(`(тариф[а-я]*|план[а-я]*|(^|\\s)(на|в|с)|«|"|—) *[«"]?${stem}|^${stem}[а-я]*([,.—]|$)`).test(low)
   || new RegExp(`[^.!?\\s]\\s+${stem[0].toUpperCase()}${stem.slice(1)}`).test(text);
 
-// Модель называет число, а итог это или прибавка, решают слова рядом. Убыль не считаем: «минус 2» от чего? Спросим.
+// Модель называет число, а итог ли это, решают слова рядом. Прибавку и убыль не считаем: «ещё 2» к чему? Спросим итог.
 const { seats: named, months } = ground(slots);
-// Вопрос о местах стирает seats, поэтому число, известное до вопроса (из расчёта или от клиента), помним отдельно.
-const before = state.seats ?? state.seats_before ?? null;
-const kind = named === null ? null : seatsKind(named, client.seats, Boolean(before), said);
-const unclear = kind === 'ask';  // не угадываем и не вычитаем, даже если раньше число мест было известно
+const kind = named === null ? null : seatsKind(named, client.seats, said);
+const unclear = kind === 'ask' || kind === 'more';  // даже если раньше число мест было известно
 const waiting = state.awaiting === 'renewal_consent';
 let seats = null;
 if (kind === 'total') seats = named;
-else if (kind === 'more') seats = client.seats + named;
 // Пока ждём согласия, «без изменений» относится к предложению, а не к текущей подписке.
 else if (!waiting && /столько же|без изменений|как есть|как сейчас|(^|[^а-я])то же/.test(low)) seats = client.seats;
 const plan = NAMES[slots.plan] && planSaid(NAMES[slots.plan]) ? slots.plan : null;
@@ -43,8 +40,8 @@ const again = (step, extra, to) => {
   return tries > 2 ? out('handoff', { reason: 'not_understood' }) : out(step, { ...extra, state: { ...to, tries } });
 };
 
-// «Нет, давайте 12 мест» — встречное предложение, а «20 мест не нужно» — отказ.
-const refused = intent === 'decline' && (!changed || /не (надо|нужн)|передума|отказ/.test(low));
+// «Нет, давайте 12 мест» и «Нет, ещё 2 места» — встречное предложение, а «20 мест не нужно» — отказ.
+const refused = intent === 'decline' && (!(changed || kind === 'more') || /не (надо|нужн)|передума|отказ/.test(low));
 if (waiting && !changed && !unclear) {
   if (refused) return out('decline', next);
   // Согласие требует двух ключей: так поняла модель и так прямо сказал клиент.
@@ -58,6 +55,5 @@ if (waiting && !changed && !unclear) {
 if (refused) return out('decline', next);
 
 const missing = next.seats === null ? 'seats' : next.months === null ? 'months' : null;
-const kept = next.seats === null && before ? { seats_before: before } : {};
-if (missing) return again('ask', { ...next, missing, unclear }, { awaiting: 'renewal_terms', ...next, ...kept });
+if (missing) return again('ask', { ...next, missing, unclear }, { awaiting: 'renewal_terms', ...next });
 return out('quote', next);
