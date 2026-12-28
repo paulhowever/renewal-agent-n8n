@@ -259,7 +259,7 @@ def test_stages_of_one_request_add_up_and_share_the_id(talk):
     assert t.crm.execute("SELECT count(*) n FROM crm.calls WHERE request_id = %s", (rid,)).fetchone()["n"] == 2
 
 
-# ---------- найдено независимой проверкой 25.12.2026 ----------
+# ---------- повторный запрос и «да» к увиденному предложению ----------
 def test_unknown_write_then_a_new_request_is_still_one_renewal(talk):
     """Итог записи неизвестен, клиент просит снова: второе «да» находит первую запись, а не создаёт ещё одну."""
     t = talk()

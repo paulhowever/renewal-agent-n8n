@@ -96,7 +96,7 @@ def test_time_with_a_dot_is_not_a_date():
     assert got["state"]["slot_id"] == "s-13-13"
 
 
-# ---------- вторая независимая проверка 26.12.2026, до заморозки ----------
+# ---------- итог для других условий, отказ, запись на звонок ----------
 def test_total_for_other_terms_marks_the_open_offer():
     q = {"status": "ok", "total": "57657.60", "discount_percent": "12.00", "rule_title": "год, от 10 мест"}
     offer = {"awaiting": "renewal_consent", "plan_code": "team", "seats": 14, "months": 12, "offer_id": "o"}
